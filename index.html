@@ -1,0 +1,1871 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Statistik-Codebuch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a reference manual to search fast under exam pressure
+   IDEA a lab control-room binder: steel panel index on top, every procedure printed in full below
+   PICTURE the decision board: question -> scale -> procedure, each leaf jumps to its code
+   COLOUR steel panel, black ink, white pages, alarm red for traps; night steel
+   TYPE Inter Tight headings, Inter text, JetBrains Mono code
+   LAYOUT laptop: index panel top, sticky search; sidebar contents + long column; phone: one column, chips row */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16191c);--panel:light-dark(#d5dbe0,#22272c);--panel2:light-dark(#c6cdd3,#2b3137);--ink:light-dark(#111315,#e9ecef);--muted:light-dark(#4a5259,#a3acb4);--line:light-dark(#d9dee2,#333a41);--red:#e8251a;--redbg:light-dark(#fdecea,#3a1d1b);--blue:light-dark(#1d4f91,#8db8f0);--bluebg:light-dark(#eaf1fb,#1c2836);--code:#14171a;--codeink:#e6e9ec}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.02em;line-height:1.1;text-wrap:balance}
+a{color:var(--blue)}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.top{background:var(--panel)}
+.top-in{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:clamp(20px,3vw,40px);align-items:start}
+.top h1{font-size:clamp(34px,5vw,52px);margin:0 0 12px}
+.lead{margin:0 0 18px;max-width:46ch;color:var(--ink)}
+.figs{display:flex;flex-wrap:wrap;gap:8px 24px;margin:0 0 4px}
+.figs div{font-size:14px;color:var(--muted)}
+.figs b{display:block;font:700 30px/1 "Inter Tight",sans-serif;color:var(--ink)}
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.col{background:var(--bg);border-radius:10px;padding:14px;border:1px solid var(--panel2)}
+.col h2{font-size:17px;margin:0 0 10px;padding-bottom:8px;border-bottom:2px solid var(--ink)}
+.col a{display:block;text-decoration:none;color:var(--ink);padding:8px 10px;margin:0 -10px;border-radius:6px}
+.col a:hover,.col a:focus-visible{background:var(--panel)}
+.col a b{display:block;font-weight:600;font-size:15px}
+.col a span{font-size:13.5px;color:var(--muted)}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
+.bar-in{max-width:1240px;margin:0 auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.search{flex:1 1 280px;display:flex;align-items:center;gap:8px}
+#q{width:100%;font:16px Inter,sans-serif;padding:10px 14px;border:2px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+#q:focus{outline:3px solid var(--blue);outline-offset:1px}
+#hits{font-size:14px;color:var(--muted);white-space:nowrap}
+.chips{display:flex;gap:6px;overflow-x:auto;flex:1 1 100%;padding-bottom:2px;scrollbar-width:thin}
+.chips a{flex:none;font-size:13.5px;text-decoration:none;color:var(--ink);background:var(--panel);padding:5px 10px;border-radius:999px;white-space:nowrap}
+.chips a:hover{background:var(--panel2)}
+.wrap{max-width:1240px;margin:0 auto;padding:24px max(5vw,16px) 80px;display:grid;grid-template-columns:240px minmax(0,1fr);gap:40px}
+nav.side{position:sticky;top:120px;align-self:start;max-height:calc(100vh - 140px);overflow-y:auto;font-size:14px;padding-right:6px}
+nav.side ul{list-style:none;margin:0;padding:0}
+nav.side>ul>li{margin:0 0 8px}
+nav.side>ul>li>a{font-weight:600;color:var(--ink);text-decoration:none}
+nav.side ul ul{margin:4px 0 0 10px;border-left:2px solid var(--line);padding-left:10px}
+nav.side ul ul a{color:var(--muted);text-decoration:none;display:block;padding:1px 0}
+nav.side a:hover{color:var(--blue)}
+main{max-width:880px}
+section.topic{padding:8px 0 28px;border-bottom:1px solid var(--line)}
+section.topic h2{font-size:clamp(28px,3.4vw,36px);margin:28px 0 12px}
+.sub h3{font-size:21px;margin:30px 0 10px}
+.sub.task{background:var(--bluebg);border-radius:12px;padding:4px 18px 14px;margin:22px 0}
+.sub.task h3{color:var(--blue)}
+.sub.task h3::before{content:"Task";font:600 12px/1 Inter,sans-serif;background:var(--blue);color:var(--bg);padding:4px 7px;border-radius:5px;margin-right:10px;vertical-align:3px;letter-spacing:0}
+p,li{max-width:72ch}
+ul,ol{padding-left:22px}
+li{margin:4px 0}
+code{font:14px/1.5 "JetBrains Mono",ui-monospace,monospace;overflow-wrap:anywhere}
+:not(pre)>code{background:var(--panel);padding:1px 5px;border-radius:4px;font-size:13.5px}
+.pre{position:relative;margin:12px 0 16px}
+pre{overflow-x:auto;background:var(--code);color:var(--codeink);border-radius:10px;padding:16px 16px 16px;margin:0}
+pre code{overflow-wrap:normal;white-space:pre;font-size:13.5px}
+.copy{position:absolute;top:8px;right:8px;font:600 13px Inter,sans-serif;background:#2c3238;color:#e6e9ec;border:1px solid #444c54;border-radius:6px;padding:6px 10px;cursor:pointer;min-height:32px}
+.copy:hover{background:#3a4148}.copy:focus-visible{outline:2px solid #8db8f0}
+.copy.ok{background:#1f6f3b;border-color:#1f6f3b}
+.hljs-keyword,.hljs-built_in{color:#ff8f7a}.hljs-string{color:#a8d98a}.hljs-number,.hljs-literal{color:#f0c674}.hljs-comment{color:#8a949e;font-style:italic}.hljs-title,.hljs-title.function_{color:#8db8f0}.hljs-params{color:#e6e9ec}.hljs-meta{color:#c9a0ff}
+.scroll{overflow-x:auto;margin:12px 0 16px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th{text-align:left;font-weight:600;border-bottom:2px solid var(--ink);padding:8px 10px;vertical-align:bottom}
+td{border-bottom:1px solid var(--line);padding:8px 10px;vertical-align:top}
+.math{overflow-x:auto;margin:10px 0 14px;padding:10px 0}
+.note{border-left:4px solid var(--red);background:var(--redbg);border-radius:0 10px 10px 0;padding:10px 16px;margin:14px 0}
+.note p{margin:4px 0}
+.note.fix{border-color:var(--blue);background:var(--bluebg)}
+mark{background:#ffe066;color:#111;border-radius:2px}
+.hide{display:none!important}
+.empty{padding:20px 0;color:var(--muted)}
+footer{font-size:13.5px;color:var(--muted);padding:0 max(5vw,16px) 40px;max-width:1240px;margin:0 auto}
+@media(max-width:1080px){.wrap{grid-template-columns:minmax(0,1fr)}nav.side{display:none}}
+@media(max-width:900px){.top-in{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.board{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 5px}html{scroll-padding-top:150px}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+<header class="band top">
+  <div class="top-in">
+    <div>
+      <h1>Statistik-Codebuch</h1>
+      <p class="lead">Alle Code-Muster für die Klausur Mathematik &amp; IT, nach Thema geordnet, mit Varianten, Fallen und jeder gelösten Code-Campus-Aufgabe. Nichts ist eingeklappt: suchen, kopieren, anpassen.</p>
+      <div class="figs">
+        <div><b>19</b>Themen</div>
+        <div><b>24</b>gelöste Tasks</div>
+        <div><b>47</b>Code-Blöcke</div>
+      </div>
+    </div>
+    <div class="board" aria-label="Welches Verfahren?">
+      <div class="col"><h2>Eine Variable beschreiben</h2>
+        <a href="#univariat-haufigkeiten-und-binning"><b>nominal</b><span>Modus, Häufigkeiten, Balken</span></a>
+        <a href="#univariat-lagemae"><b>ordinal</b><span>Median, Quantile, Modus</span></a>
+        <a href="#univariat-streuungsmae"><b>metrisch</b><span>Mittelwert, Std, CV, Boxplot</span></a>
+      </div>
+      <div class="col"><h2>Zusammenhang zweier Variablen</h2>
+        <a href="#bivariat-kreuztabellen-und-2d-histogramm"><b>beide nominal</b><span>bedingte Kreuztabelle</span></a>
+        <a href="#bivariat-kovarianz-und-korrelation"><b>mind. eine ordinal</b><span>Spearman</span></a>
+        <a href="#lineare-regression"><b>beide metrisch</b><span>Pearson, Scatter, Regression</span></a>
+      </div>
+      <div class="col"><h2>Mittelwerte vergleichen</h2>
+        <a href="#t-tests"><b>1 Gruppe vs. Sollwert</b><span>ttest_1samp</span></a>
+        <a href="#t-tests"><b>2 Gruppen</b><span>Levene, dann Student / Welch</span></a>
+        <a href="#anova"><b>3 oder mehr Gruppen</b><span>f_oneway, ANOVA per Hand</span></a>
+      </div>
+    </div>
+  </div>
+</header>
+<div class="bar">
+  <div class="bar-in">
+    <label class="search" for="q"><input id="q" type="search" placeholder="Suchen, z. B. crosstab, ddof, levene, pd.cut  (Taste /)" autocomplete="off"></label>
+    <span id="hits" aria-live="polite"></span>
+    <div class="chips"><a href="#klausur-grundgerust">Klausur-Grundgerüst</a><a href="#attributtypen">Attributtypen</a><a href="#plots-vorlagen-und-varianten">Plots – Vorlagen und Varianten</a><a href="#univariat-haufigkeiten-und-binning">Univariat: Häufigkeiten und Binning</a><a href="#univariat-lagemae">Univariat: Lagemaße</a><a href="#univariat-streuungsmae">Univariat: Streuungsmaße</a><a href="#bivariat-kreuztabellen-und-2d-histogramm">Bivariat: Kreuztabellen und 2D-Histogramm</a><a href="#bivariat-kovarianz-und-korrelation">Bivariat: Kovarianz und Korrelation</a><a href="#wahrscheinlichkeit">Wahrscheinlichkeit</a><a href="#normalverteilung-pdf-und-cdf">Normalverteilung: PDF und CDF</a><a href="#stichproben-und-stichprobenverteilungen">Stichproben und Stichprobenverteilungen</a><a href="#gesetz-der-groen-zahlen-und-grenzwertsatz">Gesetz der großen Zahlen und Grenzwertsatz</a><a href="#hypothesen">Hypothesen</a><a href="#p-wert-z-wert-konfidenzintervall-fehler">p-Wert, z-Wert, Konfidenzintervall, Fehler</a><a href="#t-tests">t-Tests</a><a href="#anova">ANOVA</a><a href="#lineare-regression">Lineare Regression</a><a href="#altklausur-und-probeklausur">Altklausur und Probeklausur</a><a href="#python-basics-die-man-schnell-braucht">Python-Basics, die man schnell braucht</a></div>
+  </div>
+</div>
+<div class="wrap">
+  <nav class="side" aria-label="Inhalt"><ul><li><a href="#klausur-grundgerust">Klausur-Grundgerüst</a></li><li><a href="#attributtypen">Attributtypen</a><ul><li><a href="#task-attribute-types-golf-datensatz">Attribute Types (Golf-Datensatz)</a></li></ul></li><li><a href="#plots-vorlagen-und-varianten">Plots – Vorlagen und Varianten</a></li><li><a href="#univariat-haufigkeiten-und-binning">Univariat: Häufigkeiten und Binning</a><ul><li><a href="#task-frequency-distribution-auto-mpg">Frequency Distribution (Auto MPG)</a></li></ul></li><li><a href="#univariat-lagemae">Univariat: Lagemaße</a><ul><li><a href="#task-measures-of-central-tendency-auto-mpg">Measures of Central Tendency (Auto MPG)</a></li></ul></li><li><a href="#univariat-streuungsmae">Univariat: Streuungsmaße</a><ul><li><a href="#task-measures-of-dispersion-acceleration-stichprobenformeln">Measures of Dispersion (acceleration, Stichprobenformeln)</a></li><li><a href="#task-weight-of-euro-coins-beschreibung">Weight of Euro Coins (Beschreibung)</a></li></ul></li><li><a href="#bivariat-kreuztabellen-und-2d-histogramm">Bivariat: Kreuztabellen und 2D-Histogramm</a><ul><li><a href="#task-bivariate-frequency-auto-mpg">Bivariate Frequency (Auto MPG)</a></li></ul></li><li><a href="#bivariat-kovarianz-und-korrelation">Bivariat: Kovarianz und Korrelation</a><ul><li><a href="#task-attribute-correlation-horsepower-vs-cylinders">Attribute Correlation (horsepower vs. cylinders)</a></li><li><a href="#task-income-vs-expenditures">Income vs. Expenditures</a></li></ul></li><li><a href="#wahrscheinlichkeit">Wahrscheinlichkeit</a><ul><li><a href="#task-rolling-the-dice">Rolling the Dice</a></li><li><a href="#task-roll-a-biased-die-5-50-500-wurfe">Roll a Biased Die (5 / 50 / 500 Würfe)</a></li><li><a href="#task-probability-of-the-die">Probability of the Die</a></li><li><a href="#task-odds-of-the-die">Odds of the Die</a></li></ul></li><li><a href="#normalverteilung-pdf-und-cdf">Normalverteilung: PDF und CDF</a><ul><li><a href="#task-density-function">Density Function</a></li></ul></li><li><a href="#stichproben-und-stichprobenverteilungen">Stichproben und Stichprobenverteilungen</a><ul><li><a href="#task-data-distribution-adult-hours-per-week">Data Distribution (Adult, hours-per-week)</a></li><li><a href="#task-sample-distribution-standardabweichung">Sample Distribution (Standardabweichung)</a></li><li><a href="#task-sampling-variability-standardabweichung">Sampling Variability (Standardabweichung)</a></li></ul></li><li><a href="#gesetz-der-groen-zahlen-und-grenzwertsatz">Gesetz der großen Zahlen und Grenzwertsatz</a><ul><li><a href="#task-law-of-large-numbers-adult-age">Law of Large Numbers (Adult, age)</a></li><li><a href="#task-central-limit-theorem-gezinkter-wurfel">Central Limit Theorem (gezinkter Würfel)</a></li></ul></li><li><a href="#hypothesen">Hypothesen</a><ul><li><a href="#task-hypothesis-characteristics">Hypothesis Characteristics</a></li></ul></li><li><a href="#p-wert-z-wert-konfidenzintervall-fehler">p-Wert, z-Wert, Konfidenzintervall, Fehler</a></li><li><a href="#t-tests">t-Tests</a><ul><li><a href="#task-t-table">t-table</a></li><li><a href="#task-weight-of-euro-coins-t-test">Weight of Euro Coins (t-Test)</a></li><li><a href="#task-firefighter-test-results">Firefighter Test Results</a></li></ul></li><li><a href="#anova">ANOVA</a><ul><li><a href="#task-student-performance">Student Performance</a></li></ul></li><li><a href="#lineare-regression">Lineare Regression</a><ul><li><a href="#task-linear-regression-auto-mpg">Linear Regression (Auto MPG)</a></li></ul></li><li><a href="#altklausur-und-probeklausur">Altklausur und Probeklausur</a></li><li><a href="#python-basics-die-man-schnell-braucht">Python-Basics, die man schnell braucht</a></li></ul></nav>
+  <main id="main">
+<section class="topic"><h2 id="klausur-grundgerust">Klausur-Grundgerüst</h2><div class="sub intro">
+<p>Diese Imports und Lade-Befehle brauchst du in fast jeder Aufgabe. In der Klausur sind sie meist schon vorgegeben, aber für die Übungstasks musst du sie selbst schreiben.</p>
+</div><div class="sub"><h3 id="imports">Imports</h3>
+<pre><code class="language-python hljs-target">import pandas as pd
+import numpy as np
+import plotly.express as px
+import plotly.graph_objects as go
+from scipy import stats
+from scipy.stats import norm
+import random
+import statistics
+</code></pre>
+</div><div class="sub"><h3 id="daten-laden-alle-varianten-aus-dem-kurs">Daten laden – alle Varianten aus dem Kurs</h3>
+<pre><code class="language-python hljs-target"># UCI-Repository (Auto MPG, Adult, ...)
+from ucimlrepo import fetch_ucirepo
+cars = fetch_ucirepo(id=9)                  # 9 = Auto MPG, 2 = Adult
+data = cars.data.features
+data = data.join(cars.data.ids)             # nur wenn car_name gebraucht wird
+
+# CSV-Datei (wie in der Altklausur)
+data = pd.read_csv('spotify.csv')
+
+# Textdatei mit Tabulator, ohne Kopfzeile (Euro-Münzen)
+data = pd.read_csv('Daten/euroweight.dat.txt', sep='\t', header=None,
+                   index_col=0, names=['Weight', 'Batch'])
+
+# .arff-Datei (Feuerwehr) – vorher: pip install liac-arff
+import arff
+with open('ricci_processed.arff', 'r') as file:
+    raw = arff.load(file)
+df = pd.DataFrame(raw['data'], columns=[attr[0] for attr in raw['attributes']])
+
+# OpenML (Student Performance)
+import openml
+dataset = openml.datasets.get_dataset(43098)
+df, _, _, _ = dataset.get_data(dataset_format=&quot;dataframe&quot;, target=None)
+
+# Beispieldaten aus plotly (ohne Download)
+df = px.data.tips()          # total_bill, tip, sex, smoker, day, time, size
+df = px.data.gapminder()     # country, continent, year, lifeExp, pop, gdpPercap
+df = px.data.iris()
+
+# Eigene Listen -&gt; DataFrame
+df = pd.DataFrame({'income': [150, 250, 175, 165], 'expenditure': [135, 150, 140, 150]})
+</code></pre>
+<aside class="note trap"><p><strong>Falle:</strong> Der Dateipfad ist relativ zum Notebook. <code>'Daten/euroweight.dat.txt'</code> heißt: die Datei liegt im Unterordner <code>Daten</code> neben dem Notebook. Sonst kommt <code>FileNotFoundError</code>.</p></aside>
+</div><div class="sub"><h3 id="daten-ansehen-und-filtern">Daten ansehen und filtern</h3>
+<pre><code class="language-python hljs-target">data.head()                   # erste 5 Zeilen
+data.shape                    # (Zeilen, Spalten)
+zeilen, spalten = data.shape
+len(data)                     # Anzahl Zeilen
+data.columns                  # Spaltennamen
+data.dtypes                   # Datentyp je Spalte
+data.describe()               # count, mean, std, min, Quartile, max (numerische Spalten)
+data.info()                   # Typen + fehlende Werte
+data.isna().sum()             # fehlende Werte je Spalte
+data['origin'].unique()       # verschiedene Werte
+data['origin'].nunique()      # Anzahl verschiedener Werte
+
+# nominal vs. numerisch automatisch trennen
+numerisch = list(data.select_dtypes(include='number').columns)
+nominal   = list(data.select_dtypes(exclude='number').columns)
+
+# Zeilen filtern
+data[data['energy'] &lt; 0.68]                                   # eine Bedingung
+data[(data['year'] == 2007) &amp; (data['continent'] == 'Europe')] # UND: &amp; mit Klammern
+data[(data['Race'] == 'H') | (data['Race'] == 'B')]            # ODER: |
+data[data['Race'].isin(['H', 'B'])]                            # in Liste
+data[~data['Race'].isin(['H', 'B'])]                           # NICHT in Liste
+data[data['Position'] == 'Captain']['Combine']                 # gefiltert + eine Spalte
+
+# neue Spalte
+data['income_cents'] = data['income'] * 100
+data['kategorie'] = np.where(data['lifeExp'] &gt;= 70, 'hoch', 'niedrig')
+
+# fehlende Werte entfernen
+data = data.dropna(subset=['horsepower'])
+
+# Gruppen
+data.groupby('continent')['lifeExp'].mean()
+data.groupby('continent')['lifeExp'].agg(['count', 'mean', 'std'])
+</code></pre>
+<aside class="note trap"><p><strong>Falle:</strong> Mehrere Bedingungen brauchen <code>&amp;</code> / <code>|</code> und <strong>Klammern</strong> um jede Bedingung. <code>and</code> / <code>or</code> funktionieren bei pandas nicht.</p></aside>
+</div><div class="sub"><h3 id="ruckgabe-im-klausur-format">Rückgabe im Klausur-Format</h3>
+<p>In der Klausur werden die Variablen bewertet, deren Namen in der Angabe stehen. Immer genau diese Namen verwenden, auch wenn eine Aufgabe nicht ganz klappt.</p>
+<pre><code class="language-python hljs-target"># Interpretation als String mit berechnetem Wert
+corr_interpretation = f&quot;r = {pearson_corr:.2f}: starker positiver linearer Zusammenhang.&quot;
+
+# Entscheidung aus dem p-Wert ableiten, nie fix hinschreiben
+alpha = 0.05
+if p_value &lt; alpha:
+    decision = &quot;H0 wird abgelehnt: signifikanter Unterschied (p &lt; 0.05).&quot;
+else:
+    decision = &quot;H0 wird nicht abgelehnt: kein signifikanter Unterschied (p &gt;= 0.05).&quot;
+
+# f-String-Formatierung
+f&quot;{x:.2f}&quot;     # 2 Nachkommastellen
+f&quot;{x:.1%}&quot;     # als Prozent mit 1 Nachkommastelle (0.254 -&gt; 25.4%)
+f&quot;{x:.4g}&quot;     # 4 signifikante Stellen (gut für sehr kleine p-Werte)
+f&quot;{x:,.0f}&quot;    # Tausendertrennzeichen
+</code></pre>
+</div></section>
+<section class="topic"><h2 id="attributtypen">Attributtypen</h2><div class="sub intro">
+<table>
+<thead>
+<tr>
+<th>Skala</th>
+<th>Merkmal</th>
+<th>Beispiel</th>
+<th>Lagemaß</th>
+<th>Zusammenhang</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nominal</td>
+<td>nur gleich / ungleich</td>
+<td>Farbe, <code>origin</code>, <code>car_name</code>, Outlook</td>
+<td>Modus</td>
+<td>Kreuztabelle</td>
+</tr>
+<tr>
+<td>Binär</td>
+<td>nominal mit 2 Werten</td>
+<td>Windy (True/False), Play Golf</td>
+<td>Modus</td>
+<td>Kreuztabelle</td>
+</tr>
+<tr>
+<td>Ordinal</td>
+<td>Reihenfolge, aber keine sinnvollen Abstände</td>
+<td>Humidity (Normal &lt; High), S/M/L, Note</td>
+<td>Median, Modus</td>
+<td>Spearman</td>
+</tr>
+<tr>
+<td>Intervall</td>
+<td>Abstände sinnvoll, Nullpunkt willkürlich</td>
+<td>Temperatur in °C, Jahr</td>
+<td>Mittelwert, Median</td>
+<td>Pearson</td>
+</tr>
+<tr>
+<td>Ratio</td>
+<td>echter Nullpunkt, Verhältnisse sinnvoll</td>
+<td>Gewicht, PS, Einkommen, Zeit</td>
+<td>Mittelwert, Median</td>
+<td>Pearson</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Qualitativ / kategorial</strong> = nominal + ordinal. <strong>Quantitativ / metrisch / numerisch</strong> = Intervall + Ratio, jeweils diskret (z. B. <code>cylinders</code>) oder stetig (z. B. <code>weight</code>).</li>
+<li><strong>Zahlencodes sind trotzdem nominal:</strong> <code>origin</code> = 1, 2, 3 → kein Mittelwert, keine Korrelation, im Plot <code>type='category'</code>.</li>
+<li><strong>Interpretation von Intervall vs. Ratio:</strong> 20 °C ist nicht „doppelt so warm" wie 10 °C (Nullpunkt willkürlich), 200 PS sind aber doppelt so viel wie 100 PS.</li>
+</ul>
+</div><div class="sub task"><h3 id="task-attribute-types-golf-datensatz">Task: Attribute Types (Golf-Datensatz)</h3>
+<p>Datensatz: Outlook (Rainy/Overcast/Sunny), Temp (28,3 / 27,2 / …), Humidity (High/Normal), Windy (True/False), Play Golf (Yes/No).</p>
+<table>
+<thead>
+<tr>
+<th>Attribut</th>
+<th>Typ</th>
+<th>Begründung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Outlook</td>
+<td>nominal</td>
+<td>Kategorien ohne Reihenfolge</td>
+</tr>
+<tr>
+<td>Temp</td>
+<td>numerisch, <strong>Intervallskala</strong></td>
+<td>Temperatur in °C: Differenzen sinnvoll, aber 0 °C ist kein echter Nullpunkt</td>
+</tr>
+<tr>
+<td>Humidity</td>
+<td>ordinal</td>
+<td>Normal &lt; High, Abstand nicht messbar</td>
+</tr>
+<tr>
+<td>Windy</td>
+<td>binär (nominal)</td>
+<td>nur zwei Werte</td>
+</tr>
+<tr>
+<td>Play Golf</td>
+<td>binär (nominal), Zielvariable (class label)</td>
+<td>Ja/Nein, wird vorhergesagt</td>
+</tr>
+</tbody>
+</table>
+<aside class="note fix"><p><strong>Korrektur zu deiner Lösung:</strong> Temp ist <strong>Intervall</strong>, nicht Ratio. Ratio bräuchte einen echten Nullpunkt (z. B. Kelvin).</p></aside>
+</div></section>
+<section class="topic"><h2 id="plots-vorlagen-und-varianten">Plots – Vorlagen und Varianten</h2><div class="sub intro">
+<p>Jeder Plot in Klausur und Tasks braucht <strong>Titel</strong> und <strong>Achsenbeschriftung mit Einheit</strong>. Die Grundvorlage passt für alle plotly-express-Plots.</p>
+</div><div class="sub"><h3 id="grundvorlage">Grundvorlage</h3>
+<pre><code class="language-python hljs-target">fig = px.histogram(data, x='weight')
+
+fig.update_layout(
+    xaxis_title_text='Gewicht [lbs]',
+    yaxis_title_text='Absolute Häufigkeit',
+    title=dict(
+        text='&lt;b&gt;&lt;span style=&quot;font-size: 10pt&quot;&gt;Verteilung des Gewichts&lt;/span&gt;&lt;br&gt;'
+             '&lt;span style=&quot;font-size: 8pt&quot;&gt;Data: UCI Auto MPG; variable: weight&lt;/span&gt;&lt;/b&gt;',
+    ),
+)
+fig.show()
+
+# Kurzform: Titel und Achsen direkt im Aufruf
+fig = px.histogram(data, x='weight', title='Verteilung des Gewichts',
+                   labels={'weight': 'Gewicht [lbs]'})
+</code></pre>
+</div><div class="sub"><h3 id="welcher-plot-fur-welche-daten">Welcher Plot für welche Daten</h3>
+<table>
+<thead>
+<tr>
+<th>Daten</th>
+<th>Plot</th>
+<th>Code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>nominal / ordinal, Häufigkeit</td>
+<td>Histogramm oder Bar Chart</td>
+<td><code>px.histogram(data, x='origin')</code> + <code>update_xaxes(type='category')</code></td>
+</tr>
+<tr>
+<td>nominal, Anteile</td>
+<td>Kreisdiagramm</td>
+<td><code>px.pie(data, names='cylinders')</code></td>
+</tr>
+<tr>
+<td>metrisch, Verteilung</td>
+<td>Histogramm (automatisches Binning)</td>
+<td><code>px.histogram(data, x='weight', nbins=30)</code></td>
+</tr>
+<tr>
+<td>metrisch, Verteilung kompakt</td>
+<td>Boxplot</td>
+<td><code>px.box(data, y='acceleration')</code></td>
+</tr>
+<tr>
+<td>metrisch, kumuliert</td>
+<td>kumuliertes Histogramm</td>
+<td><code>px.histogram(..., cumulative=True, histnorm='percent')</code></td>
+</tr>
+<tr>
+<td>zwei metrische</td>
+<td>Scatter Plot</td>
+<td><code>px.scatter(data, x='weight', y='horsepower')</code></td>
+</tr>
+<tr>
+<td>zwei Variablen, Häufigkeit</td>
+<td>2D-Histogramm</td>
+<td><code>px.density_heatmap(data, x='horsepower', y='origin')</code></td>
+</tr>
+<tr>
+<td>Verlauf</td>
+<td>Linie</td>
+<td><code>px.line(x=..., y=...)</code></td>
+</tr>
+<tr>
+<td>Gruppen vergleichen</td>
+<td>überlagerte Histogramme</td>
+<td><code>go.Figure()</code> + <code>go.Histogram</code> oder <code>px.histogram(..., color=...)</code></td>
+</tr>
+</tbody>
+</table>
+</div><div class="sub"><h3 id="alle-plot-typen">Alle Plot-Typen</h3>
+<pre><code class="language-python hljs-target"># Histogramm – absolute, relative, prozentuale, kumulierte Häufigkeit
+px.histogram(data, x='weight')                                  # absolut, automatisches Binning
+px.histogram(data, x='weight', nbins=20)                        # ca. 20 Bins
+px.histogram(data, x='weight', histnorm='probability')          # relativ (0..1)
+px.histogram(data, x='weight', histnorm='percent')              # relativ in %
+px.histogram(data, x='horsepower', cumulative=True, histnorm='percent')  # kumuliert
+
+# Kategoriale Variable: Achse als Kategorie, sortiert
+fig = px.histogram(data, x='origin')
+fig.update_xaxes(type='category')                               # 1, 2, 3 als Kategorien
+fig.update_xaxes(categoryorder='total descending')              # nach Häufigkeit absteigend
+fig.update_xaxes(categoryorder='category ascending')            # alphabetisch / nach Wert
+fig.update_layout(bargap=0.1)                                   # Lücke zwischen Balken
+
+# Bar Chart aus value_counts (Werte selbst gezählt)
+counts = data['cylinders'].value_counts().sort_index()
+fig = px.bar(x=counts.index, y=counts.values, labels={'x': 'Zylinder', 'y': 'Anzahl'})
+
+# Pie Chart (relative Häufigkeit)
+fig = px.pie(data, names='cylinders', title='Anteil der Zylinderzahlen')
+fig.update_traces(textposition='outside', textinfo='percent+label')
+
+# Boxplot
+px.box(data, y='acceleration')                                  # eine Variable
+px.box(data, x='origin', y='acceleration')                      # je Gruppe
+
+# Scatter Plot
+px.scatter(data, x='weight', y='horsepower')
+px.scatter(data, x='gdpPercap', y='lifeExp', color='continent', log_x=True)
+
+# Linie
+px.line(x=samplesizes, y=samplemeans, markers=True)
+
+# 2D-Histogramm
+fig = px.density_heatmap(data, x='horsepower', y='origin', text_auto=True)
+fig.update_yaxes(type='category')
+</code></pre>
+</div><div class="sub"><h3 id="linien-markierungen-farben">Linien, Markierungen, Farben</h3>
+<pre><code class="language-python hljs-target">fig.add_vline(x=mean, line_dash='dash', line_color='#E87F2B',
+              annotation_text=f'Mittelwert: {mean:.2f}', annotation_position='top right')
+fig.add_hline(y=pop_mean, line_dash='dash', annotation_text='Populationsmittelwert')
+
+# Waagrechte Linie über einem Balken (z. B. theoretische Wahrscheinlichkeit)
+fig.add_shape(type='line', x0=side-0.4, x1=side+0.4, y0=1/6, y1=1/6,
+              line=dict(color='#E87F2B', width=5), xref='x', yref='y')
+
+# Farben
+fig.update_traces(marker=dict(color='#00416E'))                # alle Balken / Punkte
+fig.update_traces(line=dict(color='rgba(0, 65, 110, 0.6)'))     # Linie
+fig.update_layout(showlegend=False)
+</code></pre>
+</div><div class="sub"><h3 id="uberlagerte-histogramme-zwei-gruppen">Überlagerte Histogramme (zwei Gruppen)</h3>
+<pre><code class="language-python hljs-target"># Variante 1: graph_objects (wie in der Altklausur)
+fig = go.Figure()
+fig.add_trace(go.Histogram(x=gruppe_a['loudness'], name='Niedrige Energie', opacity=0.6))
+fig.add_trace(go.Histogram(x=gruppe_b['loudness'], name='Hohe Energie', opacity=0.6))
+fig.update_layout(barmode='overlay',
+                  xaxis_title_text='Loudness [dB]', yaxis_title_text='Anzahl',
+                  title='Lautstärke nach Energie-Gruppe', legend_title_text='Gruppe')
+
+# Variante 2: plotly express mit color (eine Spalte unterscheidet die Gruppen)
+fig = px.histogram(data, x='loudness', color='gruppe', barmode='overlay', opacity=0.6)
+
+# Variante 3: zwei Listen in einem DataFrame zusammenführen
+df_plot = pd.concat([pd.DataFrame({'wert': a, 'Gruppe': 'A'}),
+                     pd.DataFrame({'wert': b, 'Gruppe': 'B'})])
+fig = px.histogram(df_plot, x='wert', color='Gruppe', barmode='overlay')
+</code></pre>
+<aside class="note trap"><p><strong>Falle:</strong> Die Legende muss die <strong>Gruppen</strong> benennen. Namen aus Beispielcode wie „Null Distribution" kosten Punkte.</p></aside>
+</div></section>
+<section class="topic"><h2 id="univariat-haufigkeiten-und-binning">Univariat: Häufigkeiten und Binning</h2><div class="sub intro">
+<pre><code class="language-python hljs-target">data['origin'].value_counts()                        # absolute Häufigkeit (absteigend)
+data['origin'].value_counts(normalize=True)          # relative Häufigkeit (Summe 1)
+data['origin'].value_counts().sort_index()           # nach Wert sortiert
+data['origin'].value_counts(normalize=True).cumsum() # kumulierte relative Häufigkeit
+</code></pre>
+</div><div class="sub"><h3 id="manuelles-binning-mit-pdcut">Manuelles Binning mit <code>pd.cut</code></h3>
+<pre><code class="language-python hljs-target"># Binbreite 15, von 0 bis über das Maximum hinaus
+bins = np.arange(0, data['tempo'].max() + 15, 15)
+binned = pd.cut(data['tempo'], bins=bins, right=False)    # [0, 15), [15, 30), ...
+counts = binned.value_counts().sort_index()
+counts.index = counts.index.astype(str)                   # Intervalle -&gt; Text für plotly
+
+fig = px.bar(x=counts.index, y=counts.values,
+             labels={'x': 'Tempo [BPM]', 'y': 'Anzahl Songs'},
+             title='Tempo (Binbreite 15 BPM)')
+
+# Variationen
+bins = np.arange(35, data['lifeExp'].max() + 5, 5)        # Start bei 35 statt 0
+bins = [0, 50, 100, 150, 250]                             # eigene, ungleiche Grenzen
+pd.cut(x, bins=bins, labels=['niedrig', 'mittel', 'hoch', 'sehr hoch'])  # Namen statt Intervallen
+pd.cut(x, bins=10)                                        # 10 gleich breite Bins automatisch
+counts.idxmax()                                           # Bin mit den meisten Werten
+</code></pre>
+<aside class="note trap"><p><strong>Falle:</strong> <code>range(0, int(max), 15)</code> endet <strong>vor</strong> dem Maximum, die größten Werte fehlen dann. <code>np.arange(0, max + breite, breite)</code> schließt sie ein. <code>range</code> funktioniert außerdem nur mit ganzen Zahlen.</p></aside>
+</div><div class="sub task"><h3 id="task-frequency-distribution-auto-mpg">Task: Frequency Distribution (Auto MPG)</h3>
+<pre><code class="language-python hljs-target">from ucimlrepo import fetch_ucirepo
+cars = fetch_ucirepo(id=9)
+data = cars.data.features
+data = data.join(cars.data.ids)
+
+# 1) Histogramm | absolut | origin (nominal -&gt; Kategorie-Achse)
+fig = px.histogram(data, x='origin')
+fig.update_xaxes(type='category')
+fig.update_layout(xaxis_title_text='Herkunft (1=USA, 2=Europe, 3=Japan)',
+                  yaxis_title_text='Absolute Häufigkeit',
+                  title='Nominale Variable: Herkunft der Autos', bargap=0.1)
+fig.show()
+
+# 2) Bar Chart | absolut | ohne Binning | weight
+weight_counts = data['weight'].value_counts().sort_index()
+fig = px.bar(x=weight_counts.index, y=weight_counts.values)
+fig.update_layout(xaxis_title_text='Gewicht [lbs]', yaxis_title_text='Absolute Häufigkeit',
+                  title='Stetige Variable ohne Binning: Gewicht')
+fig.show()
+
+# 3) Histogramm | absolut | automatisches Binning | weight
+fig = px.histogram(data, x='weight')
+fig.update_layout(xaxis_title_text='Gewicht [lbs]', yaxis_title_text='Absolute Häufigkeit',
+                  title='Stetige Variable mit automatischem Binning: Gewicht')
+fig.show()
+
+# 4) Histogramm | relativ | kumuliert | horsepower
+fig = px.histogram(data, x='horsepower', cumulative=True, histnorm='percent')
+fig.update_layout(xaxis_title_text='Leistung [PS]', yaxis_title_text='Kumulierte relative Häufigkeit [%]',
+                  title='Kumulierte Verteilung der Leistung')
+fig.show()
+
+# 5) Pie Chart | relativ | cylinders
+fig = px.pie(data, names='cylinders', title='Anteil der Zylinderzahlen')
+fig.update_traces(textposition='outside', textinfo='percent+label')
+fig.show()
+</code></pre>
+<ul>
+<li>Ohne Binning (2) entsteht ein unlesbarer Plot mit fast nur Einzelbalken: bei stetigen Daten kommt fast jeder Wert nur einmal vor. Deshalb wird gebinnt (3).</li>
+</ul>
+<aside class="note fix"><p><strong>Korrektur zu deiner Lösung:</strong> Die Titel stammten aus dem Website-Beispiel („atp_matches_2023.csv; variable: round/surface") und die x-Achse von <code>weight</code> hieß „Surface". Titel immer an Datensatz und Variable anpassen. <code>origin</code> braucht <code>type='category'</code>.</p></aside>
+</div></section>
+<section class="topic"><h2 id="univariat-lagemae">Univariat: Lagemaße</h2><div class="sub intro">
+<pre><code class="language-python hljs-target">statistics.mean(x)               # Mittelwert
+np.mean(x);  data['x'].mean()    # gleich
+stats.trim_mean(x, 0.1)          # getrimmter Mittelwert: je 10 % oben und unten weg
+statistics.median(x)             # Median
+np.median(x);  data['x'].median()
+statistics.mode(x)               # Modus (erster, bei mehreren)
+statistics.multimode(x)          # alle Modi als Liste
+data['x'].mode()[0]              # Modus mit pandas
+stats.mode(x)                    # ModeResult(mode=..., count=...)
+
+# Quantile / Quartile
+stats.mstats.mquantiles(x, prob=[0.25, 0.5, 0.75])    # wie auf der Website
+np.percentile(x, [25, 50, 75])
+data['x'].quantile([0.25, 0.5, 0.75])
+
+# Five Number Summary
+x_min = data['x'].min()
+q1, median, q3 = stats.mstats.mquantiles(data['x'], prob=[0.25, 0.5, 0.75])
+x_max = data['x'].max()
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Skala</th>
+<th>Modus</th>
+<th>Median</th>
+<th>Mittelwert</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>nominal</td>
+<td>✓</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>ordinal</td>
+<td>✓</td>
+<td>✓</td>
+<td>–</td>
+</tr>
+<tr>
+<td>metrisch</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Median vs. Mittelwert:</strong> Mittelwert &gt; Median → rechtsschief (Ausreißer nach oben). Mittelwert &lt; Median → linksschief.</li>
+<li><strong>Boxplot</strong> = Five Number Summary: Box von Q1 bis Q3, Strich = Median, Whisker bis zum letzten Wert innerhalb von 1.5 × IQR, Punkte außerhalb = Ausreißer.</li>
+<li>Verschiedene Bibliotheken berechnen Quantile leicht unterschiedlich (Interpolation). Das ist kein Fehler.</li>
+</ul>
+</div><div class="sub task"><h3 id="task-measures-of-central-tendency-auto-mpg">Task: Measures of Central Tendency (Auto MPG)</h3>
+<pre><code class="language-python hljs-target">from ucimlrepo import fetch_ucirepo
+cars = fetch_ucirepo(id=9)
+data = cars.data.features
+data = data.join(cars.data.ids)
+
+# 1) Sinnvolle Lagemaße je nach Skala
+print('car_name (nominal) – Modus:', data['car_name'].mode()[0])
+print('origin (nominal) – Modus:', data['origin'].mode()[0])
+
+print('displacement (metrisch) – Mittelwert:', np.mean(data['displacement']))
+print('displacement (metrisch) – Median:', np.median(data['displacement']))
+print('displacement (metrisch) – Modus:', stats.mode(data['displacement']))
+
+# 2) Quartile und Boxplot von acceleration
+print('Quartile:', stats.mstats.mquantiles(data['acceleration'], prob=[0.25, 0.5, 0.75]))
+
+fig = px.box(data, y='acceleration')
+fig.update_layout(yaxis_title_text='Beschleunigung 0–60 mph [s]',
+                  title='Boxplot der Beschleunigung')
+fig.show()
+</code></pre>
+<ul>
+<li>Ergebnis: Mittelwert displacement ≈ 193.4, Median 148.5 → Mittelwert deutlich über dem Median, die Verteilung ist rechtsschief (wenige sehr große Motoren). Quartile acceleration: Q1 = 13.8, Median = 15.5, Q3 = 17.2.</li>
+</ul>
+</div></section>
+<section class="topic"><h2 id="univariat-streuungsmae">Univariat: Streuungsmaße</h2><div class="sub intro">
+<pre><code class="language-python hljs-target">np.ptp(x)                                    # Spannweite = max - min
+stats.iqr(x, interpolation='nearest')        # Interquartilsabstand Q3 - Q1
+
+# Varianz / Standardabweichung – auf ddof achten!
+statistics.variance(x);  statistics.stdev(x)   # Stichprobe (N-1)
+statistics.pvariance(x); statistics.pstdev(x)  # Population (N)
+np.var(x, ddof=1);  np.std(x, ddof=1)          # Stichprobe (N-1)
+np.var(x);          np.std(x)                  # Population (N)  &lt;- numpy-Standard!
+data['x'].var();    data['x'].std()            # Stichprobe (N-1) &lt;- pandas-Standard!
+
+stats.variation(x)                           # Variationskoeffizient std/mean (mit N)
+np.std(x, ddof=1) / np.mean(x)               # Variationskoeffizient mit Stichproben-std
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Maß</th>
+<th>Bedeutung</th>
+<th>Einheit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Spannweite</td>
+<td>max − min, ausreißerempfindlich</td>
+<td>wie Daten</td>
+</tr>
+<tr>
+<td>IQR</td>
+<td>Breite der mittleren 50 %, robust</td>
+<td>wie Daten</td>
+</tr>
+<tr>
+<td>Varianz</td>
+<td>mittlere quadrierte Abweichung</td>
+<td>Einheit² (schwer interpretierbar)</td>
+</tr>
+<tr>
+<td>Standardabweichung</td>
+<td>typische Abweichung vom Mittelwert</td>
+<td>wie Daten</td>
+</tr>
+<tr>
+<td>Variationskoeffizient</td>
+<td>Streuung relativ zum Mittelwert</td>
+<td>ohne Einheit → vergleichbar</td>
+</tr>
+</tbody>
+</table>
+<aside class="note trap"><p><strong>Falle ddof:</strong> numpy teilt standardmäßig durch N, pandas und <code>statistics.variance/stdev</code> durch N−1. Steht in der Aufgabe „sample", nimm N−1.</p></aside>
+</div><div class="sub task"><h3 id="task-measures-of-dispersion-acceleration-stichprobenformeln">Task: Measures of Dispersion (acceleration, Stichprobenformeln)</h3>
+<pre><code class="language-python hljs-target">from ucimlrepo import fetch_ucirepo
+cars = fetch_ucirepo(id=9)
+data = cars.data.features
+
+acc = data['acceleration']
+
+print('Range:', np.ptp(acc))
+print('IQR:', stats.iqr(acc, interpolation='nearest'))
+print('Variance:', statistics.variance(acc))      # N-1
+print('Std:', statistics.stdev(acc))              # N-1
+print('CV:', statistics.stdev(acc) / np.mean(acc))
+</code></pre>
+<ul>
+<li>IQR = 3.4 = Q3 − Q1 = 17.2 − 13.8, genau die Höhe der Box im Boxplot. Varianz ≈ 7.60 s², Standardabweichung ≈ 2.76 s.</li>
+<li>Der CV ist einheitenlos und bleibt gleich, wenn man z. B. Sekunden in Millisekunden umrechnet. Er eignet sich deshalb zum Vergleich von Variablen mit verschiedenen Einheiten.</li>
+</ul>
+</div><div class="sub task"><h3 id="task-weight-of-euro-coins-beschreibung">Task: Weight of Euro Coins (Beschreibung)</h3>
+<pre><code class="language-python hljs-target">data = pd.read_csv('Daten/euroweight.dat.txt', sep='\t', header=None,
+                   index_col=0, names=['Weight', 'Batch'])
+
+mean_weight = data['Weight'].mean()
+std_weight = data['Weight'].std()           # pandas: N-1
+print(f&quot;Mittelwert: {mean_weight:.4f} g, Standardabweichung: {std_weight:.4f} g&quot;)
+
+fig = px.histogram(data, x='Weight', nbins=50,
+                   title='Gewichtsverteilung von 2.000 1-Euro-Münzen',
+                   labels={'Weight': 'Gewicht [g]'})
+fig.update_layout(yaxis_title_text='Anzahl Münzen')
+fig.add_vline(x=mean_weight, line_dash='dash', annotation_text=f'Mittelwert = {mean_weight:.3f} g')
+fig.add_vline(x=7.5, line_dash='dot', line_color='red', annotation_text='Sollgewicht 7.50 g',
+              annotation_position='bottom right')
+fig.show()
+</code></pre>
+<ul>
+<li>Mittelwert 7.5212 g, Standardabweichung 0.0344 g. Eine Münze weicht typischerweise um etwa ±0.034 g vom Mittel ab. Bei Normalverteilung liegen ca. 68 % zwischen 7.49 und 7.56 g, ca. 95 % zwischen 7.45 und 7.59 g. CV ≈ 0.46 %: sehr präzise Prägung.</li>
+</ul>
+</div></section>
+<section class="topic"><h2 id="bivariat-kreuztabellen-und-2d-histogramm">Bivariat: Kreuztabellen und 2D-Histogramm</h2><div class="sub intro">
+<pre><code class="language-python hljs-target">pd.crosstab(data['origin'], data['cylinders'])                          # absolut
+pd.crosstab(data['origin'], data['cylinders'], margins=True)            # + Zeilen-/Spaltensummen
+pd.crosstab(data['origin'], data['cylinders'], normalize='all')         # relativ: alle Zellen = 1
+pd.crosstab(data['origin'], data['cylinders'], normalize='index')       # bedingt: jede ZEILE = 1
+pd.crosstab(data['origin'], data['cylinders'], normalize='columns')     # bedingt: jede SPALTE = 1
+(pd.crosstab(data['origin'], data['cylinders'], normalize='index') * 100).round(1)  # in %
+
+ct = pd.crosstab(data['origin'], data['cylinders'], normalize='index')
+ct.loc[1, 8]                    # einzelne Zelle: Anteil 8-Zylinder bei origin 1
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Frage</th>
+<th>normalize</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>„Wie ist Y <strong>innerhalb jeder</strong> Gruppe von X verteilt?" (X in den Zeilen)</td>
+<td><code>'index'</code></td>
+</tr>
+<tr>
+<td>„Wie ist X innerhalb jeder Gruppe von Y verteilt?"</td>
+<td><code>'columns'</code></td>
+</tr>
+<tr>
+<td>„Welcher Anteil aller Beobachtungen fällt in jede Zelle?"</td>
+<td><code>'all'</code></td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-python hljs-target"># 2D-Histogramm
+fig = px.density_heatmap(data, x='horsepower', y='origin', text_auto=True)
+fig.update_yaxes(type='category')
+fig.update_layout(xaxis_title_text='Leistung [PS]',
+                  yaxis_title_text='Herkunft (1=USA, 2=Europe, 3=Japan)',
+                  title='2D-Histogramm: Herkunft vs. Leistung')
+</code></pre>
+</div><div class="sub task"><h3 id="task-bivariate-frequency-auto-mpg">Task: Bivariate Frequency (Auto MPG)</h3>
+<pre><code class="language-python hljs-target">from ucimlrepo import fetch_ucirepo
+cars = fetch_ucirepo(id=9)
+data = cars.data.features
+
+# 1) 2D-Histogramm origin / horsepower
+fig = px.density_heatmap(data, x='horsepower', y='origin')
+fig.update_yaxes(type='category')
+fig.update_layout(xaxis_title_text='Leistung [PS]',
+                  yaxis_title_text='Herkunft (1=USA, 2=Europe, 3=Japan)',
+                  title='2D-Histogramm: Herkunft vs. Leistung')
+fig.show()
+
+# 2) Absolute Häufigkeiten
+pd.crosstab(data['origin'], data['cylinders'])
+
+# 3) Zylinderverteilung innerhalb jeder Herkunft
+pd.crosstab(data['origin'], data['cylinders'], normalize='index')
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>origin</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+<th>8</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 (USA)</td>
+<td>0 %</td>
+<td>28.9 %</td>
+<td>0 %</td>
+<td>29.7 %</td>
+<td>41.4 %</td>
+</tr>
+<tr>
+<td>2 (Europe)</td>
+<td>0 %</td>
+<td>90.0 %</td>
+<td>4.3 %</td>
+<td>5.7 %</td>
+<td>0 %</td>
+</tr>
+<tr>
+<td>3 (Japan)</td>
+<td>5.1 %</td>
+<td>87.3 %</td>
+<td>0 %</td>
+<td>7.6 %</td>
+<td>0 %</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>US-Autos sind breit verteilt, 8-Zylinder ist am häufigsten (41 %) und kommt nur in den USA vor. In Europa (90 %) und Japan (87 %) dominiert der 4-Zylinder. Das passt zum 2D-Histogramm: hohe PS-Werte gibt es nur bei origin 1.</li>
+</ul>
+</div></section>
+<section class="topic"><h2 id="bivariat-kovarianz-und-korrelation">Bivariat: Kovarianz und Korrelation</h2><div class="sub intro">
+<pre><code class="language-python hljs-target">df['x'].cov(df['y'])                         # Kovarianz, Stichprobe (N-1)
+df['x'].cov(df['y'], ddof=0)                 # Kovarianz, Population (N)
+np.cov(df['x'], df['y'])[0, 1]               # numpy: Matrix, Element [0, 1]
+
+df['x'].corr(df['y'], method='pearson')      # Pearson (Standard)
+df['x'].corr(df['y'], method='spearman')     # Spearman (Ränge)
+stats.pearsonr(df['x'], df['y'])             # r und p-Wert
+stats.spearmanr(df['x'], df['y'])
+
+data.corr(numeric_only=True)                 # Korrelationsmatrix aller numerischen Spalten
+px.imshow(data.corr(numeric_only=True), text_auto='.2f')   # als Heatmap
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Maß</th>
+<th>Wann</th>
+<th>Aussage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kovarianz</td>
+<td>beide metrisch</td>
+<td>nur Richtung (+/−), Wert hängt von Einheiten ab</td>
+</tr>
+<tr>
+<td>Pearson r</td>
+<td>beide metrisch</td>
+<td>Richtung + Stärke des <strong>linearen</strong> Zusammenhangs, −1 bis +1</td>
+</tr>
+<tr>
+<td>Spearman ρ</td>
+<td>mind. eine ordinal oder nichtlinear-monoton</td>
+<td>Richtung + Stärke des <strong>monotonen</strong> Zusammenhangs, robust</td>
+</tr>
+<tr>
+<td>keine Korrelation</td>
+<td>mind. eine nominal</td>
+<td>stattdessen Kreuztabelle</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Stärke nach Cohen:</strong> |r| &lt; 0.1 kein, ≥ 0.1 schwach, ≥ 0.3 moderat, ≥ 0.5 stark, ±1 perfekt.</p>
+<ul>
+<li>Einheiten umrechnen (× 100): Kovarianz wird 100-mal größer, Pearson und Spearman bleiben gleich.</li>
+<li>Spearman deutlich größer als Pearson → Zusammenhang monoton, aber gekrümmt.</li>
+<li>Korrelation ≠ Kausalität. r ist kein Prozentwert.</li>
+</ul>
+</div><div class="sub task"><h3 id="task-attribute-correlation-horsepower-vs-cylinders">Task: Attribute Correlation (horsepower vs. cylinders)</h3>
+<pre><code class="language-python hljs-target">from ucimlrepo import fetch_ucirepo
+cars = fetch_ucirepo(id=9)
+data = cars.data.features
+
+cov_hp_cyl = data['horsepower'].cov(data['cylinders'])
+pearson_hp_cyl = data['horsepower'].corr(data['cylinders'], method='pearson')
+spearman_hp_cyl = data['horsepower'].corr(data['cylinders'], method='spearman')
+print(cov_hp_cyl, pearson_hp_cyl, spearman_hp_cyl)
+
+fig = px.scatter(data, x='cylinders', y='horsepower')
+fig.update_layout(xaxis_title_text='Anzahl Zylinder', yaxis_title_text='Leistung [PS]',
+                  title='Leistung vs. Zylinderzahl')
+fig.show()
+</code></pre>
+<ul>
+<li>Kovarianz 55.35 (positiv: mehr Zylinder ↔ mehr PS, Stärke nicht ablesbar). Pearson 0.843 und Spearman 0.816: starker positiver Zusammenhang.</li>
+<li>Scatter: senkrechte Punktsäulen (cylinders ist diskret), große Streuung innerhalb der Säulen, deshalb r &lt; 1.</li>
+<li><strong>Sinnlos ist die Korrelation bei <code>origin</code></strong>: nominal, die Codes 1/2/3 haben weder Reihenfolge noch Abstand. Eine andere Codierung würde r verändern.</li>
+</ul>
+<aside class="note fix"><p><strong>Korrektur zu deiner Lösung:</strong> Im Scatter-Plot stand <code>df</code> statt <code>data</code> (NameError bei frischem Kernel), und im Text stand Kovarianz 55.21 statt 55.35.</p></aside>
+</div><div class="sub task"><h3 id="task-income-vs-expenditures">Task: Income vs. Expenditures</h3>
+<pre><code class="language-python hljs-target">df = pd.DataFrame({'income': [150, 250, 175, 165], 'expenditure': [135, 150, 140, 150]})
+
+cov_euro = df['income'].cov(df['expenditure'])            # Stichprobe: 208.33
+df['income_cent'] = df['income'] * 100
+cov_cent = df['income_cent'].cov(df['expenditure'])       # 20833.33 (x100)
+
+pearson_euro = df['income'].corr(df['expenditure'])       # 0.624
+pearson_cent = df['income_cent'].corr(df['expenditure'])  # 0.624 (gleich)
+</code></pre>
+<ul>
+<li>Kovarianz positiv → höheres Einkommen geht mit höheren Ausgaben einher. Der Betrag ist nicht interpretierbar, weil er von den Einheiten abhängt (in Cent 100-mal größer bei gleichem Zusammenhang).</li>
+<li>r = 0.624: starker positiver linearer Zusammenhang, aber bei nur 4 Haushalten wenig belastbar. r bleibt bei Umrechnung gleich, weil er durch die Standardabweichungen standardisiert ist.</li>
+</ul>
+<aside class="note fix"><p><strong>Korrektur zu deiner Lösung:</strong> Du hast einmal <code>ddof=0</code> (156.25) und einmal ohne ddof (208.33) gerechnet. Die Aufgabe spricht von einer <strong>Stichprobe</strong> → 208.33 (ddof=1, pandas-Standard).</p></aside>
+</div></section>
+<section class="topic"><h2 id="wahrscheinlichkeit">Wahrscheinlichkeit</h2><div class="sub intro">
+<pre><code class="language-python hljs-target">import random
+
+random.randint(1, 6)                          # ganze Zahl 1..6
+random.random()                               # Kommazahl 0..1
+random.choices([1, 2, 3, 4, 5, 6])            # Liste mit EINEM Element
+random.choices([1, 2, 3, 4, 5, 6], k=500)     # 500 Würfe MIT Zurücklegen
+random.choices([1, 2, 3, 4, 5, 6], weights=[1, 1, 0, 1, 1, 2], k=500)   # gewichtet
+random.sample(population_liste, 100)          # 100 Werte OHNE Zurücklegen
+random.seed(23)                               # reproduzierbar
+
+np.random.choice([1, 2, 4, 5, 6, 6], size=1000)          # numpy-Variante
+np.random.seed(23)
+</code></pre>
+<div class="math">\[P(X=x) = \frac{\text{günstige}}{\text{mögliche}} \qquad \text{Odds} = \frac{p}{1-p} \qquad p = \frac{\text{Odds}}{1+\text{Odds}} \qquad E(X) = \sum x_i\,P(x_i)\]</div>
+
+<ul>
+<li><strong>Wahrscheinlichkeit</strong> = theoretisch, <strong>Anteil (Proportion)</strong> = beobachtet. Mit vielen Wiederholungen nähert sich der Anteil der Wahrscheinlichkeit.</li>
+<li><code>random.seed</code>: Zufallszahlen sind pseudo-zufällig, gleicher Seed → gleiche Folge.</li>
+</ul>
+</div><div class="sub task"><h3 id="task-rolling-the-dice">Task: Rolling the Dice</h3>
+<pre><code class="language-python hljs-target">print(random.randint(1, 6), random.random(), random.choices(['a', 'b', 'c']))
+
+random.seed(42)
+print(random.randint(1, 100))
+random.seed(42)
+print(random.randint(1, 100))      # gleiche Zahl -&gt; reproduzierbar
+
+die_fair = [1, 2, 3, 4, 5, 6]
+die_biased = [1, 2, 4, 5, 6, 6]    # keine 3, dafür zweimal die 6
+print(random.choices(die_fair), random.choices(die_biased))
+</code></pre>
+<aside class="note fix"><p><strong>Korrektur zu deiner Lösung:</strong> <code>die_biased = [1, 2, 3, 4, 5, 6, 6]</code> ist falsch. Die Angabe lautet „no 3 but two times the side 6" → <code>[1, 2, 4, 5, 6, 6]</code>. Gleicher Fehler in Roll a Biased Die.</p></aside>
+</div><div class="sub task"><h3 id="task-roll-a-biased-die-5-50-500-wurfe">Task: Roll a Biased Die (5 / 50 / 500 Würfe)</h3>
+<pre><code class="language-python hljs-target">die_fair = [1, 2, 3, 4, 5, 6]
+die_biased = [1, 2, 4, 5, 6, 6]
+
+random.seed(23)
+for name, die in [('Fairer Würfel', die_fair), ('Gezinkter Würfel', die_biased)]:
+    for n in [5, 50, 500]:
+        rolls = random.choices(die, k=n)
+        fig = px.histogram(x=rolls)
+        fig.update_traces(xbins=dict(start=0.5, end=6.5, size=1))
+        fig.update_layout(xaxis_title_text='Augenzahl', yaxis_title_text='Anzahl',
+                          title=f'{name}: {n} Würfe', bargap=0.1)
+        fig.update_xaxes(dtick=1)
+        fig.show()
+</code></pre>
+</div><div class="sub task"><h3 id="task-probability-of-the-die">Task: Probability of the Die</h3>
+<pre><code class="language-python hljs-target">die_fair = [1, 2, 3, 4, 5, 6]
+die_biased = [1, 2, 4, 5, 6, 6]
+sides = [1, 2, 3, 4, 5, 6]
+p_fair = pd.Series(die_fair).value_counts(normalize=True).reindex(sides, fill_value=0)
+p_biased = pd.Series(die_biased).value_counts(normalize=True).reindex(sides, fill_value=0)
+
+random.seed(23)
+rolls = random.choices(die_biased, k=500)
+fig = px.histogram(x=rolls, histnorm='probability')
+fig.update_traces(xbins=dict(start=0.5, end=6.5, size=1))
+for side in sides:
+    fig.add_shape(type='line', x0=side-0.46, x1=side+0.46, y0=p_biased[side], y1=p_biased[side],
+                  line=dict(color='#E87F2B', width=5), xref='x', yref='y')
+fig.update_layout(xaxis_title_text='Augenzahl', yaxis_title_text='Wahrscheinlichkeit / Anteil',
+                  title='Gezinkter Würfel: 500 Würfe vs. Wahrscheinlichkeit', bargap=0.1)
+fig.show()
+</code></pre>
+<ul>
+<li><code>reindex(sides, fill_value=0)</code> sorgt dafür, dass Seite 3 beim gezinkten Würfel mit Wahrscheinlichkeit 0 erscheint.</li>
+</ul>
+</div><div class="sub task"><h3 id="task-odds-of-the-die">Task: Odds of the Die</h3>
+<pre><code class="language-python hljs-target">die_fair = [1, 2, 3, 4, 5, 6]
+die_biased = [1, 2, 4, 5, 6, 6]
+p6_fair = pd.Series(die_fair).value_counts(normalize=True)[6]        # 1/6
+odds_fair = p6_fair / (1 - p6_fair)                                   # 0.2 -&gt; 1:5
+p6_biased = pd.Series(die_biased).value_counts(normalize=True)[6]    # 2/6
+odds_biased = p6_biased / (1 - p6_biased)                             # 0.5 -&gt; 1:2
+</code></pre>
+</div></section>
+<section class="topic"><h2 id="normalverteilung-pdf-und-cdf">Normalverteilung: PDF und CDF</h2><div class="sub intro">
+<pre><code class="language-python hljs-target">from scipy.stats import norm
+
+norm.pdf(x, mu, sigma)          # Dichte (Höhe der Kurve), KEINE Wahrscheinlichkeit
+norm.cdf(x, mu, sigma)          # P(X &lt;= x)
+1 - norm.cdf(x, mu, sigma)      # P(X &gt; x)
+norm.sf(x, mu, sigma)           # P(X &gt; x), genauer bei sehr kleinen Werten
+norm.cdf(b, mu, sigma) - norm.cdf(a, mu, sigma)   # P(a &lt; X &lt; b)
+norm.ppf(0.95, mu, sigma)       # Wert, unter dem 95 % liegen (Umkehrung der CDF)
+
+# Standardnormalverteilung (mu=0, sigma=1)
+norm.ppf(0.975)                 # 1.96
+norm.cdf(1.96)                  # 0.975
+
+# Kurve zeichnen
+x = np.arange(130, 210, 0.1)
+df_pdf = pd.DataFrame({'x': x, 'y': norm.pdf(x, 170, 10)})
+fig = px.line(df_pdf, x='x', y='y', title='Dichte N(170, 10)')
+fig.update_layout(xaxis_title_text='Größe [cm]', yaxis_title_text='Dichte')
+
+# Diskrete PMF (Würfel)
+pd.Series(die_biased).value_counts(normalize=True).sort_index()
+</code></pre>
+<ul>
+<li><strong>68-95-99.7-Regel:</strong> μ ± 1σ: 68.27 %, μ ± 2σ: 95.45 %, μ ± 3σ: 99.73 %.</li>
+</ul>
+</div><div class="sub task"><h3 id="task-density-function">Task: Density Function</h3>
+<pre><code class="language-python hljs-target">p_190 = 1 - norm.cdf(190, 170, 10)                          # 2.28 %
+p_170_180 = norm.cdf(180, 170, 10) - norm.cdf(170, 170, 10) # 34.13 %
+
+x = np.arange(155, 205, 0.1)
+fig = px.line(x=x, y=norm.pdf(x, 180, 5))
+fig.update_layout(xaxis_title_text='Größe [cm]', yaxis_title_text='Dichte',
+                  title='Normalverteilung: μ = 180 cm, σ = 5 cm')
+fig.show()
+</code></pre>
+</div></section>
+<section class="topic"><h2 id="stichproben-und-stichprobenverteilungen">Stichproben und Stichprobenverteilungen</h2><div class="sub intro">
+<pre><code class="language-python hljs-target">population = list(data['hours-per-week'])            # einmal als Liste (schneller)
+
+sample = random.sample(population, 100)              # eine Stichprobe
+np.mean(sample);  np.std(sample, ddof=1)
+
+# Viele Stichproben -&gt; Stichprobenverteilung einer Kennzahl
+def calculate_sample_stat(sample_size, n_sample, func=np.mean):
+    result = []
+    for i in range(n_sample):
+        sample = random.sample(population, sample_size)
+        result.append(func(sample))
+    return result
+
+means = calculate_sample_stat(100, 100)                                    # Mittelwerte
+stds = calculate_sample_stat(100, 100, func=lambda s: np.std(s, ddof=1))  # Standardabweichungen
+
+# Mehrere Stichprobengrößen überlagert darstellen
+df_plot = pd.DataFrame()
+for size in [10, 100, 1000]:
+    df_plot = pd.concat([df_plot, pd.DataFrame({'wert': calculate_sample_stat(size, 100),
+                                                'Stichprobengröße': str(size)})])
+fig = px.histogram(df_plot, x='wert', color='Stichprobengröße', barmode='overlay', opacity=0.7)
+
+# Stichprobenvariabilität: jede Stichprobengröße einmal
+samplesizes = np.arange(5, 1000)
+samplemeans = np.zeros(len(samplesizes))
+for i in range(len(samplesizes)):
+    samplemeans[i] = np.mean(random.sample(population, samplesizes[i]))
+fig = px.line(x=samplesizes, y=samplemeans)
+fig.add_hline(y=np.mean(population), line_dash='dash', annotation_text='Populationsmittelwert')
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Begriff</th>
+<th>Bedeutung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Datenverteilung</td>
+<td>Verteilung der einzelnen Werte</td>
+</tr>
+<tr>
+<td>Stichprobenverteilung</td>
+<td>Verteilung einer Kennzahl (Mittelwert, std) über viele Stichproben</td>
+</tr>
+<tr>
+<td>Sampling Variability</td>
+<td>jede Stichprobe liefert einen etwas anderen Wert; je größer n, desto kleiner</td>
+</tr>
+</tbody>
+</table>
+<aside class="note trap"><p><strong>Falle:</strong> <code>random.sample</code> braucht eine <strong>Liste</strong> (<code>list(...)</code>), und die Stichprobe darf nicht größer als die Population sein. Für Stichprobenvariabilität gehört die <strong>Stichprobengröße</strong> auf die x-Achse.</p></aside>
+</div><div class="sub task"><h3 id="task-data-distribution-adult-hours-per-week">Task: Data Distribution (Adult, hours-per-week)</h3>
+<pre><code class="language-python hljs-target">from ucimlrepo import fetch_ucirepo
+adult = fetch_ucirepo(id=2)
+data = adult.data.features
+
+random.seed(23)
+sample = random.sample(list(data['hours-per-week']), 100)
+sample_mean = np.mean(sample)
+
+counts = pd.Series(sample).value_counts().sort_index()
+fig = px.bar(x=counts.index, y=counts.values)
+fig.add_vline(x=sample_mean, line_dash='dash', annotation_text=f'Stichprobenmittel: {sample_mean:.2f}')
+fig.update_layout(xaxis_title_text='Stunden pro Woche', yaxis_title_text='Häufigkeit',
+                  title='Stichprobe von 100 Personen: Arbeitsstunden pro Woche')
+fig.show()
+
+population_mean = np.mean(data['hours-per-week'])     # ca. 40.4
+print(sample_mean, population_mean, sample_mean - population_mean)
+</code></pre>
+</div><div class="sub task"><h3 id="task-sample-distribution-standardabweichung">Task: Sample Distribution (Standardabweichung)</h3>
+<pre><code class="language-python hljs-target">from ucimlrepo import fetch_ucirepo
+adult = fetch_ucirepo(id=2)
+data = adult.data.features
+
+def calculate_sample_std(sample_size, n_sample):
+    sample_std = []
+    for i in range(n_sample):
+        sample = random.sample(list(data['hours-per-week']), sample_size)
+        sample_std.append(np.std(sample, ddof=1))
+    return sample_std
+
+std_100 = calculate_sample_std(100, 100)
+fig = px.histogram(x=std_100)
+fig.update_layout(xaxis_title_text='Stichproben-Standardabweichung', yaxis_title_text='Häufigkeit',
+                  title='Stichprobenverteilung der Standardabweichung (n = 100, 100 Stichproben)')
+fig.show()
+
+population_std = np.std(data['hours-per-week'])       # ca. 12.4
+print(population_std, np.mean(std_100))
+
+df_plot = pd.DataFrame()
+for size in [10, 100, 1000]:
+    df_plot = pd.concat([df_plot, pd.DataFrame({'std': calculate_sample_std(size, 100), 'Stichprobengröße': str(size)})])
+fig = px.histogram(df_plot, x='std', color='Stichprobengröße', barmode='overlay', opacity=0.7)
+fig.add_vline(x=population_std, line_dash='dash', annotation_text='Populations-std')
+fig.show()
+</code></pre>
+<ul>
+<li>Je größer die Stichprobe, desto schmaler die Verteilung der Standardabweichungen und desto näher am Populationswert.</li>
+</ul>
+</div><div class="sub task"><h3 id="task-sampling-variability-standardabweichung">Task: Sampling Variability (Standardabweichung)</h3>
+<pre><code class="language-python hljs-target">from ucimlrepo import fetch_ucirepo
+adult = fetch_ucirepo(id=2)
+data = adult.data.features
+
+samplesizes = np.arange(5, 1000)
+samplestds = np.zeros(len(samplesizes))
+for i in range(len(samplesizes)):
+    sample = random.sample(list(data['hours-per-week']), samplesizes[i])
+    samplestds[i] = np.std(sample, ddof=1)
+
+population_std = np.std(data['hours-per-week'])
+
+fig = px.line(x=samplesizes, y=samplestds, markers=True)
+fig.add_hline(y=population_std, line_dash='dash', line_color='#E87F2B',
+              annotation_text=f'Std: {population_std:.2f}')
+fig.update_layout(xaxis_title_text='Stichprobengröße', yaxis_title_text='Standardabweichung',
+                  title='Stichproben-Standardabweichung nach Stichprobengröße')
+fig.show()
+
+print(np.mean(samplestds[:10]), np.mean(samplestds[:100]), np.mean(samplestds[:1000]))
+</code></pre>
+<ul>
+<li>Mittel der ersten 10 Werte deutlich zu niedrig (sehr kleine Stichproben), mit 100 und 1000 Werten immer näher an 12.4. <code>np.arange(5, 1000)</code> hat nur 995 Werte, <code>[:1000]</code> nimmt alle.</li>
+</ul>
+</div></section>
+<section class="topic"><h2 id="gesetz-der-groen-zahlen-und-grenzwertsatz">Gesetz der großen Zahlen und Grenzwertsatz</h2><div class="sub intro">
+<ul>
+<li><strong>Gesetz der großen Zahlen:</strong> Je mehr Wiederholungen, desto näher liegt der Durchschnitt am Erwartungswert. Darstellung: kumulierter Durchschnitt nähert sich der Linie des Populationsmittels.</li>
+<li><strong>Zentraler Grenzwertsatz:</strong> Mittelwerte vieler Stichproben sind annähernd normalverteilt, auch wenn die Daten selbst nicht normalverteilt sind. Die Kurve ist um den Erwartungswert zentriert und wird mit größerem n schmaler.</li>
+</ul>
+<pre><code class="language-python hljs-target">cumulative_average = np.cumsum(sample_means) / np.arange(1, len(sample_means) + 1)
+</code></pre>
+</div><div class="sub task"><h3 id="task-law-of-large-numbers-adult-age">Task: Law of Large Numbers (Adult, age)</h3>
+<pre><code class="language-python hljs-target">from ucimlrepo import fetch_ucirepo
+adult = fetch_ucirepo(id=2)
+data = adult.data.features
+
+population_mean = np.mean(data['age'])                # ca. 38.6
+random.seed(23)
+
+sample = random.sample(list(data['age']), 100)
+fig = px.scatter(x=np.arange(1, 101), y=sample)
+fig.update_layout(xaxis_title_text='Eintrag', yaxis_title_text='Alter', title='Stichprobe von 100 Altersangaben')
+fig.show()
+
+sample_means = np.zeros(500)
+for i in range(500):
+    sample_means[i] = np.mean(random.sample(list(data['age']), 100))
+
+fig = px.line(x=np.arange(1, 501), y=sample_means)
+fig.add_hline(y=population_mean, line_dash='dash', annotation_text=f'Populationsmittel: {population_mean:.2f}')
+fig.update_layout(xaxis_title_text='Experiment', yaxis_title_text='Stichprobenmittelwert',
+                  title='500 Stichprobenmittelwerte (n = 100)')
+fig.show()
+
+cumulative_average = np.cumsum(sample_means) / np.arange(1, 501)
+fig = px.line(x=np.arange(1, 501), y=cumulative_average)
+fig.add_hline(y=population_mean, line_dash='dash')
+fig.update_layout(xaxis_title_text='Anzahl Experimente', yaxis_title_text='Kumulierter Durchschnitt',
+                  title='Kumulierter Durchschnitt nähert sich dem Populationsmittel')
+fig.show()
+</code></pre>
+<ul>
+<li>Ja, der kumulierte Durchschnitt schwankt anfangs und liegt nach einigen hundert Experimenten fast genau auf dem Populationsmittel.</li>
+</ul>
+</div><div class="sub task"><h3 id="task-central-limit-theorem-gezinkter-wurfel">Task: Central Limit Theorem (gezinkter Würfel)</h3>
+<pre><code class="language-python hljs-target">die_biased = [1, 2, 4, 5, 6, 6]
+expected_value = np.mean(die_biased)                  # 4.0
+
+fig = px.histogram(x=die_biased, histnorm='probability')
+fig.update_traces(xbins=dict(start=0.5, end=6.5, size=1))
+fig.update_layout(xaxis_title_text='Augenzahl', yaxis_title_text='Wahrscheinlichkeit',
+                  title='Wahrscheinlichkeit je Seite', bargap=0.1)
+fig.show()
+
+np.random.seed(23)
+for size in [1, 2, 5, 10, 30]:
+    means = np.random.choice(die_biased, size=(100000, size)).mean(axis=1)
+    fig = px.histogram(x=means)
+    fig.add_vline(x=expected_value, line_dash='dash', annotation_text='Erwartungswert 4.0')
+    fig.update_layout(xaxis_title_text='Stichprobenmittelwert', yaxis_title_text='Häufigkeit',
+                      title=f'Stichprobengröße {size}: Mittel der Mittelwerte = {means.mean():.3f}')
+    fig.show()
+
+# Variante wie auf der Website mit Schleife und random
+sample_means = []
+for i in range(100000):
+    sample_means.append(np.mean(random.choices(die_biased, k=10)))
+</code></pre>
+<ul>
+<li>Stichprobengröße 1: Histogramm = Form des Würfels (keine 3, die 6 doppelt so oft). Mit wachsender Größe wird es glockenförmig und schmaler. Der Mittelwert der Normalverteilung stimmt mit dem Erwartungswert 4.0 überein.</li>
+</ul>
+</div></section>
+<section class="topic"><h2 id="hypothesen">Hypothesen</h2><div class="sub intro">
+<ul>
+<li><strong>H0</strong> (Nullhypothese): kein Effekt, kein Unterschied. <strong>H1</strong> (Alternativhypothese): es gibt einen Effekt oder Unterschied. Getestet wird H0.</li>
+<li><strong>Starke Hypothese:</strong> klar, spezifisch, testbar/falsifizierbar, auf Vorwissen gestützt, vorhersagend, relevant, gerichtet (wenn sinnvoll).</li>
+</ul>
+<pre><code class="language-python hljs-target"># Vorlagen
+h0 = &quot;H0: Die mittlere Lautstärke beider Gruppen ist gleich (μ_low = μ_high).&quot;
+h1 = &quot;H1: Die mittlere Lautstärke beider Gruppen ist unterschiedlich (μ_low ≠ μ_high).&quot;   # zweiseitig
+h1 = &quot;H1: Songs mit hoher Energie sind im Mittel lauter (μ_high &gt; μ_low).&quot;                # einseitig
+h0 = &quot;H0: Das mittlere Münzgewicht beträgt 7.5 g (μ = 7.5).&quot;                               # one-sample
+h0 = &quot;H0: Die mittlere Lebenserwartung ist in allen Kontinenten gleich (μ1 = μ2 = ... = μk).&quot;  # ANOVA
+h1 = &quot;H1: Mindestens ein Kontinent unterscheidet sich.&quot;
+</code></pre>
+</div><div class="sub task"><h3 id="task-hypothesis-characteristics">Task: Hypothesis Characteristics</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Aussage</th>
+<th>Einordnung</th>
+<th>Grund</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Does exercise improve mental health?</td>
+<td>keine Hypothese</td>
+<td>Frage, keine testbare Aussage</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Drinking green tea leads to weight loss.</td>
+<td>schwach</td>
+<td>gerichtet, aber vage: wer, wie viel, wie lange?</td>
+</tr>
+<tr>
+<td>3</td>
+<td>College students who sleep ≥ 7 h have higher GPAs than those who sleep less.</td>
+<td>stark</td>
+<td>Gruppe, messbare Variablen, Schwelle und Richtung klar</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Reading improves language skills.</td>
+<td>schwach</td>
+<td>zu allgemein: welches Lesen, welche Fähigkeiten?</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Children with early bilingual education perform better on cognitive flexibility tests.</td>
+<td>stark</td>
+<td>definierte Gruppe, Einflussgröße, messbares Ergebnis, Richtung</td>
+</tr>
+</tbody>
+</table>
+</div></section>
+<section class="topic"><h2 id="p-wert-z-wert-konfidenzintervall-fehler">p-Wert, z-Wert, Konfidenzintervall, Fehler</h2><div class="sub intro">
+<ul>
+<li><strong>p-Wert</strong> = Wahrscheinlichkeit, ein mindestens so extremes Ergebnis zu beobachten, <strong>wenn H0 gilt</strong>. p &lt; α → H0 ablehnen. p ≥ α → H0 nicht ablehnen (beweist H0 nicht!).</li>
+<li><strong>Einseitig:</strong> ganze Fläche α auf einer Seite. <strong>Zweiseitig:</strong> α/2 auf jeder Seite.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>kritischer z-Wert</th>
+<th>α = 0.05</th>
+<th>α = 0.01</th>
+<th>α = 0.001</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>einseitig</td>
+<td>1.645</td>
+<td>2.33</td>
+<td>3.09</td>
+</tr>
+<tr>
+<td>zweiseitig</td>
+<td>±1.96</td>
+<td>±2.576</td>
+<td>±3.291</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-python hljs-target"># z-Wert eines Datenpunkts
+z = (x - mu) / sigma
+p_einseitig = 1 - norm.cdf(z)
+p_zweiseitig = 2 * (1 - norm.cdf(abs(z)))
+z_krit = norm.ppf(1 - alpha/2)                  # zweiseitig, 1.96 bei alpha = 0.05
+
+# kritischer Wert in Originaleinheit (Beispiel Prüfung: mu 500, sigma 100, einseitig 5 %)
+krit = 500 + norm.ppf(0.95) * 100               # 664.5
+
+# Konfidenzintervall für den Mittelwert (sigma bekannt)
+ci_low = x_mean - norm.ppf(1 - alpha/2) * sigma / np.sqrt(n)
+ci_high = x_mean + norm.ppf(1 - alpha/2) * sigma / np.sqrt(n)
+
+# Konfidenzintervall mit t-Verteilung (sigma unbekannt, Stichprobe)
+stats.t.interval(0.95, df=n-1, loc=np.mean(x), scale=stats.sem(x))
+</code></pre>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>H0 wahr</th>
+<th>H0 falsch</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H0 nicht ablehnen</td>
+<td>richtig (1 − α)</td>
+<td>Fehler 2. Art, False Negative (β)</td>
+</tr>
+<tr>
+<td>H0 ablehnen</td>
+<td>Fehler 1. Art, False Positive (α)</td>
+<td>richtig, Power (1 − β)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>KI wird schmaler bei größerem n, kleinerer Streuung, niedrigerem Konfidenzniveau. Kleineres α → größeres β.</li>
+</ul>
+</div></section>
+<section class="topic"><h2 id="t-tests">t-Tests</h2><div class="sub intro">
+<div class="math">\[t = \frac{\bar{x}-\mu_0}{s/\sqrt{n}},\; df=n-1 \qquad t_{Welch} = \frac{\bar{x}_1-\bar{x}_2}{\sqrt{s_1^2/n_1 + s_2^2/n_2}}\]</div>
+
+<pre><code class="language-python hljs-target"># t-Verteilung
+stats.t.pdf(t, df=10)
+stats.t.cdf(t, df=10)
+stats.t.ppf(0.95, df=10)        # kritischer t-Wert einseitig, alpha 5 %   -&gt; 1.812
+stats.t.ppf(0.975, df=10)       # kritischer t-Wert zweiseitig, alpha 5 %  -&gt; 2.228
+1 - stats.t.cdf(2.5, df=10)     # p-Wert einseitig  -&gt; 0.016
+2 * stats.t.cdf(-abs(t), df)    # p-Wert zweiseitig
+
+# One-sample t-Test (eine Gruppe gegen einen Sollwert)
+res = stats.ttest_1samp(x, popmean=7.5, alternative='two-sided')   # 'less' / 'greater' für einseitig
+res.statistic, res.pvalue
+t_stat, p_val = stats.ttest_1samp(x, popmean=7.5)
+
+# per Hand
+t_manual = (np.mean(x) - 7.5) / (np.std(x, ddof=1) / np.sqrt(len(x)))
+p_manual = 2 * stats.t.cdf(-abs(t_manual), df=len(x)-1)
+
+# Varianzgleichheit (H0: Varianzen gleich)
+stat, p_levene = stats.levene(a, b)              # robust, steht auf der Website
+F = np.var(a, ddof=1) / np.var(b, ddof=1)        # F-Test per Hand
+p_f = 2 * min(stats.f.cdf(F, len(a)-1, len(b)-1), stats.f.sf(F, len(a)-1, len(b)-1))
+
+# Two-sample t-Test
+equal_var = p_levene &gt;= 0.05                     # Varianzen gleich -&gt; Student, sonst Welch
+t_stat, p_val = stats.ttest_ind(a, b, equal_var=equal_var)
+stats.ttest_ind(a, b, equal_var=False)           # Welch fest vorgegeben
+stats.ttest_ind(a, b, equal_var=False, alternative='greater')   # einseitig: a &gt; b
+
+# Gepaarter t-Test (gleiche Personen vorher/nachher)
+stats.ttest_rel(vorher, nachher)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Test</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>eine Gruppe gegen festen Wert</td>
+<td><code>ttest_1samp</code></td>
+</tr>
+<tr>
+<td>zwei unabhängige Gruppen, Varianzen gleich (Levene p ≥ 0.05)</td>
+<td><code>ttest_ind(..., equal_var=True)</code> Student</td>
+</tr>
+<tr>
+<td>zwei unabhängige Gruppen, Varianzen ungleich (Levene p &lt; 0.05)</td>
+<td><code>ttest_ind(..., equal_var=False)</code> Welch</td>
+</tr>
+<tr>
+<td>gleiche Personen zweimal gemessen</td>
+<td><code>ttest_rel</code></td>
+</tr>
+<tr>
+<td>drei oder mehr Gruppen</td>
+<td>ANOVA <code>f_oneway</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Voraussetzungen:</strong> unabhängige Beobachtungen, annähernd normalverteilt (ab n &gt; 30 robust), metrische Daten.</li>
+<li><strong>t-Wert größer</strong> durch größere Mittelwertdifferenz, kleinere Streuung, größeres n.</li>
+</ul>
+<aside class="note trap"><p><strong>Falle aus der Altklausur:</strong> Immer die <strong>echten</strong> Gruppen testen. Beispielcode mit <code>np.random.normal(...)</code> erzeugt künstliche Daten und gibt 0 Punkte.</p></aside>
+</div><div class="sub task"><h3 id="task-t-table">Task: t-table</h3>
+<ul>
+<li>Die t-Tabelle enthält kritische t-Werte: <code>stats.t.ppf(1 - alpha, df)</code> (einseitig) bzw. <code>stats.t.ppf(1 - alpha/2, df)</code> (zweiseitig).</li>
+<li>Beispiel 1: <code>stats.t.cdf(1.812, df=10) = 0.95</code> → Zeile df = 10, Spalte α = 0.05 einseitig.</li>
+<li>Beispiel 2: <code>stats.t.cdf(2.228, df=10) - stats.t.cdf(-2.228, df=10) = 0.95</code> → Zeile df = 10, Spalte α = 0.05 zweiseitig (= 0.025 einseitig).</li>
+<li>Drei von vier Angaben (df, α, ein-/zweiseitig, t) reichen, um die vierte abzulesen.</li>
+</ul>
+<pre><code class="language-python hljs-target">alphas = [0.10, 0.05, 0.025, 0.01, 0.005]
+t_table = pd.DataFrame({a: [stats.t.ppf(1 - a, df=d) for d in range(1, 31)] for a in alphas},
+                       index=range(1, 31)).round(3)
+</code></pre>
+</div><div class="sub task"><h3 id="task-weight-of-euro-coins-t-test">Task: Weight of Euro Coins (t-Test)</h3>
+<pre><code class="language-python hljs-target">data = pd.read_csv('Daten/euroweight.dat.txt', sep='\t', header=None,
+                   index_col=0, names=['Weight', 'Batch'])
+
+mean_weight = np.mean(data['Weight'])            # 7.5212 g
+std_weight = np.std(data['Weight'], ddof=1)      # 0.0344 g
+
+# H0: mu = mu0, H1: mu != mu0 (zweiseitig, alpha 5 %)
+alpha = 0.05
+for mu0 in [7.5, 7.51, 7.52]:
+    res = stats.ttest_1samp(data['Weight'], popmean=mu0, alternative='two-sided')
+    print(mu0, res.statistic, res.pvalue, 'H0 ablehnen' if res.pvalue &lt; alpha else 'H0 nicht ablehnen')
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>μ0</th>
+<th>t</th>
+<th>p</th>
+<th>Entscheidung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>7.50 g</td>
+<td>27.6</td>
+<td>≈ 0</td>
+<td>ablehnen</td>
+</tr>
+<tr>
+<td>7.51 g</td>
+<td>14.6</td>
+<td>≈ 0</td>
+<td>ablehnen</td>
+</tr>
+<tr>
+<td>7.52 g</td>
+<td>1.60</td>
+<td>0.109</td>
+<td>nicht ablehnen</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Wegen n = 2000 ist der Standardfehler winzig (≈ 0.0008 g), daher werden schon 0.01 g Abweichung signifikant. „Nicht ablehnen" bei 7.52 g heißt nicht, dass der Mittelwert genau 7.52 g ist.</li>
+</ul>
+</div><div class="sub task"><h3 id="task-firefighter-test-results">Task: Firefighter Test Results</h3>
+<pre><code class="language-python hljs-target">import arff
+with open('ricci_processed.arff', 'r') as file:
+    raw = arff.load(file)
+df = pd.DataFrame(raw['data'], columns=[attr[0] for attr in raw['attributes']])
+
+def two_sample_test(a, b, alpha=0.05):
+    stat, p_lev = stats.levene(a, b)                        # Varianzgleichheit
+    equal_var = p_lev &gt;= alpha
+    t_stat, p_val = stats.ttest_ind(a, b, equal_var=equal_var)
+    print(f&quot;Levene p = {p_lev:.4f} -&gt; {'Student' if equal_var else 'Welch'}; t = {t_stat:.3f}, p = {p_val:.6f}&quot;)
+    print('H0 ablehnen' if p_val &lt; alpha else 'H0 nicht ablehnen')
+
+# 1) Captain vs. Lieutenant
+two_sample_test(df[df['Position'] == 'Captain']['Combine'],
+                df[df['Position'] == 'Lieutenant']['Combine'])
+
+# 2) Minderheit (H oder B) vs. keine Minderheit
+two_sample_test(df[df['Race'].isin(['H', 'B'])]['Combine'],
+                df[~df['Race'].isin(['H', 'B'])]['Combine'])
+</code></pre>
+<ul>
+<li>Captain (Ø 71.0) vs. Lieutenant (Ø 68.2): Varianzen gleich → Student, t = 1.54, p = 0.13 → H0 nicht ablehnen, kein signifikanter Unterschied.</li>
+<li>Minderheit (Ø 64.5) vs. keine (Ø 72.7): Varianzen gleich → Student, t = −5.19, p ≈ 0.000001 → H0 ablehnen, signifikanter Unterschied.</li>
+</ul>
+</div></section>
+<section class="topic"><h2 id="anova">ANOVA</h2><div class="sub intro">
+<p>One-way ANOVA vergleicht die Mittelwerte von drei oder mehr Gruppen. H0: alle gleich. H1: mindestens einer verschieden (welcher, sagt sie nicht).</p>
+<div class="math">\[SS_B = \sum_j n_j(\bar{Y}_j-\bar{Y})^2 \quad SS_W = \sum_j\sum_i(Y_{ij}-\bar{Y}_j)^2 \quad F = \frac{SS_B/(k-1)}{SS_W/(N-k)}\]</div>
+
+<pre><code class="language-python hljs-target"># Gruppen aus einem DataFrame bilden
+groups = [g['math.score'].values for _, g in df.groupby('race.ethnicity')]
+# oder einzeln
+A = df[df['lunch'] == 'standard']['reading.score']
+B = df[df['lunch'] == 'free/reduced']['reading.score']
+
+# Automatisch
+from scipy.stats import f_oneway
+f, p = f_oneway(*groups)          # * entpackt die Liste
+f, p = f_oneway(A, B)
+
+# Manuell, Schritt für Schritt
+grand_mean = np.mean(np.concatenate(groups))
+k = len(groups)
+N = sum(len(g) for g in groups)
+SSB = sum(len(g) * (np.mean(g) - grand_mean)**2 for g in groups)
+SSW = sum(sum((g - np.mean(g))**2) for g in groups)
+SST = SSB + SSW
+df_B, df_W, df_T = k - 1, N - k, N - 1
+MSB = SSB / df_B
+MSW = SSW / df_W
+F = MSB / MSW
+p = stats.f.sf(F, df_B, df_W)     # = 1 - stats.f.cdf(F, df_B, df_W)
+F_krit = stats.f.ppf(0.95, df_B, df_W)
+
+# Manuell mit drei benannten Gruppen (wie auf der Website)
+grand_mean = np.mean(np.concatenate([A, B, C]))
+SSB = len(A)*(np.mean(A)-grand_mean)**2 + len(B)*(np.mean(B)-grand_mean)**2 + len(C)*(np.mean(C)-grand_mean)**2
+SSW = sum((A-np.mean(A))**2) + sum((B-np.mean(B))**2) + sum((C-np.mean(C))**2)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Quelle</th>
+<th>SS</th>
+<th>df</th>
+<th>MS</th>
+<th>F</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>zwischen Gruppen</td>
+<td>SSB</td>
+<td>k − 1</td>
+<td>SSB / df_B</td>
+<td>MSB / MSW</td>
+</tr>
+<tr>
+<td>innerhalb</td>
+<td>SSW</td>
+<td>N − k</td>
+<td>SSW / df_W</td>
+<td></td>
+</tr>
+<tr>
+<td>gesamt</td>
+<td>SST</td>
+<td>N − 1</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Voraussetzungen:</strong> unabhängig, normalverteilt je Gruppe, ähnliche Varianzen (<code>stats.levene(*groups)</code>). Bei 2 Gruppen gilt F = t².</li>
+<li>Arten: one-way (1 Faktor), two-way (2 Faktoren + Wechselwirkung), repeated measures (gleiche Personen), MANOVA (mehrere abhängige Variablen).</li>
+</ul>
+</div><div class="sub task"><h3 id="task-student-performance">Task: Student Performance</h3>
+<pre><code class="language-python hljs-target">import openml
+from scipy.stats import f_oneway
+dataset = openml.datasets.get_dataset(43098)
+df, _, _, _ = dataset.get_data(dataset_format=&quot;dataframe&quot;, target=None)
+
+# 1) math.score nach race.ethnicity
+groups_math = [g['math.score'].values for _, g in df.groupby('race.ethnicity')]
+print(f_oneway(*groups_math))       # F ≈ 14.59, p ≈ 1.4e-11 -&gt; H0 ablehnen
+
+# 2) reading.score nach lunch
+groups_reading = [g['reading.score'].values for _, g in df.groupby('lunch')]
+print(f_oneway(*groups_reading))    # F ≈ 55.5, p ≈ 2.0e-13 -&gt; H0 ablehnen
+</code></pre>
+<ul>
+<li>Manuell und automatisch ergeben identische Werte. Math-Mittelwerte von 61.6 (group A) bis 73.8 (group E). Reading: standard lunch ≈ 71.7 vs. free/reduced ≈ 64.7.</li>
+</ul>
+</div></section>
+<section class="topic"><h2 id="lineare-regression">Lineare Regression</h2><div class="sub intro">
+<div class="math">\[\hat{y} = a + b\,x \qquad b = \frac{cov(X,Y)}{\sigma_x^2} \qquad a = \bar{y} - b\,\bar{x} \qquad R^2 = r^2\]</div>
+
+<pre><code class="language-python hljs-target">from sklearn.linear_model import LinearRegression
+
+model = LinearRegression()
+model.fit(data[['displacement']], data['weight'])     # X: DataFrame (doppelte Klammern), y: Series
+b = model.coef_[0]                                    # Steigung
+a = model.intercept_                                  # Achsenabschnitt
+r2 = model.score(data[['displacement']], data['weight'])
+print(f&quot;weight = {a:.2f} + {b:.2f} * displacement   (R² = {r2:.3f})&quot;)
+
+y_pred = model.predict(data[['displacement']])        # Vorhersagen
+model.predict(pd.DataFrame({'displacement': [200]}))  # einzelner neuer Wert
+
+# Ohne sklearn
+b, a = np.polyfit(data['displacement'], data['weight'], 1)
+res = stats.linregress(data['displacement'], data['weight'])   # slope, intercept, rvalue, pvalue
+res.rvalue**2
+
+# Plot: Punkte + Regressionsgerade
+fig = px.scatter(data, x='displacement', y='weight')
+fig.add_trace(go.Scatter(x=data['displacement'], y=y_pred, mode='lines', name='Regression'))
+fig.update_layout(xaxis_title_text='Hubraum [cu in]', yaxis_title_text='Gewicht [lbs]',
+                  title=f'Regression: R² = {r2:.3f}')
+</code></pre>
+<ul>
+<li><strong>b:</strong> um so viel ändert sich y im Mittel, wenn x um 1 steigt. <strong>R²:</strong> Anteil der Streuung von y, den das Modell erklärt (0 bis 1).</li>
+</ul>
+</div><div class="sub task"><h3 id="task-linear-regression-auto-mpg">Task: Linear Regression (Auto MPG)</h3>
+<pre><code class="language-python hljs-target">from sklearn.linear_model import LinearRegression
+from ucimlrepo import fetch_ucirepo
+cars = fetch_ucirepo(id=9)
+data = cars.data.features
+
+for x_col, y_col in [('displacement', 'weight'), ('displacement', 'acceleration'), ('acceleration', 'weight')]:
+    model = LinearRegression()
+    model.fit(data[[x_col]], data[y_col])
+    r2 = model.score(data[[x_col]], data[y_col])
+    print(f&quot;{y_col} = {model.intercept_:.2f} + {model.coef_[0]:.4f} * {x_col}   R² = {r2:.3f}&quot;)
+</code></pre>
+<ul>
+<li>displacement–weight passt sehr gut (R² hoch, positiver Zusammenhang). Mit acceleration sind die Zusammenhänge negativ und deutlich schwächer (kleineres R²).</li>
+</ul>
+</div></section>
+<section class="topic"><h2 id="altklausur-und-probeklausur">Altklausur und Probeklausur</h2><div class="sub intro">
+<p>Format: Jupyter-Notebook, ca. 10 Aufgaben à 10 Punkte, 90 Minuten, open book ohne KI. Vorgegebene Rückgabe-Variablen müssen exakt so heißen.</p>
+<table>
+<thead>
+<tr>
+<th>Aufgabe Altklausur</th>
+<th>Muster</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1.1 Dimensionen, Attributtypen</td>
+<td><code>zeilen, spalten = data.shape</code>; <code>select_dtypes</code></td>
+</tr>
+<tr>
+<td>1.2 Histogramm sortiert</td>
+<td><code>px.histogram(data, x='artists')</code> + <code>categoryorder='total descending'</code></td>
+</tr>
+<tr>
+<td>1.3 Manuelles Binning</td>
+<td><code>pd.cut</code> mit <code>np.arange(0, max + 15, 15)</code> → <code>px.bar</code></td>
+</tr>
+<tr>
+<td>1.4 Five Number Summary + CV</td>
+<td><code>mquantiles</code>, <code>stats.variation</code></td>
+</tr>
+<tr>
+<td>2.1 Pearson + Interpretation</td>
+<td><code>.corr(method='pearson')</code> + f-String</td>
+</tr>
+<tr>
+<td>2.2 Scatter mit Titel/Achsen</td>
+<td><code>px.scatter(..., labels=..., title=...)</code></td>
+</tr>
+<tr>
+<td>3.1 Stichprobenmittel</td>
+<td><code>random.sample(list(x), 100)</code></td>
+</tr>
+<tr>
+<td>3.2 Stichprobenvariabilität</td>
+<td>Schleife über Stichprobengrößen, <code>px.line</code> + <code>add_hline</code></td>
+</tr>
+<tr>
+<td>4.1 Überlagerte Histogramme + H0/H1</td>
+<td><code>go.Histogram</code> × 2, <code>barmode='overlay'</code></td>
+</tr>
+<tr>
+<td>4.2 Welch-t-Test + Entscheidung</td>
+<td><code>ttest_ind(a, b, equal_var=False)</code> + <code>if p &lt; 0.05</code></td>
+</tr>
+</tbody>
+</table>
+</div><div class="sub"><h3 id="fehler-die-in-der-altklausur-losung-punkte-gekostet-haben">Fehler, die in der Altklausur-Lösung Punkte gekostet haben</h3>
+<ul>
+<li>4.2: künstliche Daten mit <code>np.random.normal</code> statt der echten Gruppen getestet.</li>
+<li>4.2: Entscheidung fix hingeschrieben statt aus p abgeleitet.</li>
+<li>3.2: x-Achse = Experiment-Nummer statt Stichprobengröße, Stichprobengröße falsch hochgezählt.</li>
+<li>1.3: Bins mit <code>range(0, int(max), 15)</code> – das Maximum fällt raus.</li>
+<li>2.1: r = 0.69 als „69 %" und „perfekte Korrelation" bezeichnet.</li>
+<li>1.1: <code>spotify_id</code> nicht als nominal erkannt.</li>
+<li>4.1: Legende „Null/Alternative Distribution" statt Gruppennamen, Hypothesen ohne Bezug auf Mittelwerte.</li>
+<li>2.2: Einheit falsch (energy ist 0–1, nicht Hz).</li>
+</ul>
+</div><div class="sub"><h3 id="checkliste-vor-der-abgabe">Checkliste vor der Abgabe</h3>
+<ol>
+<li>Jede Rückgabe-Variable existiert und heißt exakt wie in der Angabe.</li>
+<li>Jeder Plot hat Titel, Achsentitel mit Einheit und bei mehreren Gruppen eine Legende mit Gruppennamen.</li>
+<li>Nominale Zahlencodes als Kategorie-Achse.</li>
+<li>Entscheidungen und Interpretationen nutzen die berechneten Werte.</li>
+<li>Kernel → Restart &amp; Run All läuft ohne Fehler durch.</li>
+</ol>
+</div></section>
+<section class="topic"><h2 id="python-basics-die-man-schnell-braucht">Python-Basics, die man schnell braucht</h2><div class="sub intro">
+<pre><code class="language-python hljs-target"># Listen und Schleifen
+werte = []
+for i in range(10):            # 0..9
+    werte.append(i**2)
+werte = [i**2 for i in range(10)]           # gleiche Liste in einer Zeile
+for name, liste in [('fair', die_fair), ('biased', die_biased)]:   # Paare durchlaufen
+    print(name, len(liste))
+
+np.arange(5, 1000)             # 5..999 als Array
+np.arange(0, 10, 0.5)          # Schrittweite 0.5
+np.zeros(10)                   # Array mit Nullen zum Befüllen
+np.linspace(-4, 4, 100)        # 100 gleichmäßige Punkte
+
+# Rechnen
+round(x, 2);  abs(x);  np.sqrt(x);  x**2
+np.sum(x);  np.cumsum(x);  len(x);  min(x);  max(x)
+
+# pandas-Series
+s = pd.Series([1, 2, 2, 3])
+s.value_counts();  s.sort_values(ascending=False);  s.sort_index();  s.idxmax()
+s.to_list();  list(s)
+
+# Strings
+f&quot;Wert: {x:.2f}&quot;
+text.lower();  text.replace('a', 'b');  ', '.join(liste)
+
+# Bedingung
+'ja' if p &lt; 0.05 else 'nein'
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Fehlermeldung</th>
+<th>Ursache</th>
+<th>Lösung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NameError: name 'df' is not defined</code></td>
+<td>Variable heißt anders oder Zelle nicht ausgeführt</td>
+<td>Namen prüfen, Zellen von oben ausführen</td>
+</tr>
+<tr>
+<td><code>KeyError: 'Weight'</code></td>
+<td>Spaltenname falsch (Groß/Klein, Leerzeichen)</td>
+<td><code>data.columns</code> ansehen</td>
+</tr>
+<tr>
+<td><code>ValueError: Sample larger than population</code></td>
+<td>Stichprobe &gt; Daten</td>
+<td>kleinere Stichprobe oder <code>random.choices</code></td>
+</tr>
+<tr>
+<td><code>TypeError: Population must be a sequence</code></td>
+<td><code>random.sample</code> mit Series/Set</td>
+<td><code>list(data['x'])</code></td>
+</tr>
+<tr>
+<td><code>FileNotFoundError</code></td>
+<td>Datei nicht im erwarteten Ordner</td>
+<td>Pfad relativ zum Notebook prüfen</td>
+</tr>
+<tr>
+<td><code>ValueError: The truth value of a Series is ambiguous</code></td>
+<td><code>and</code>/<code>or</code> statt <code>&amp;</code>/<code>\|</code></td>
+<td><code>(a &gt; 1) &amp; (b &lt; 2)</code></td>
+</tr>
+<tr>
+<td><code>ModuleNotFoundError</code></td>
+<td>Paket fehlt</td>
+<td><code>pip install paketname</code> im Terminal</td>
+</tr>
+</tbody>
+</table></div></section>
+    <p class="empty hide" id="empty">Kein Treffer. Anderen Begriff versuchen, z. B. den Funktionsnamen.</p>
+  </main>
+</div>
+<footer>Grundlage: code-campus.at/statistics und die Altklausur WS 2025/26. Zahlen in den Task-Lösungen stammen aus den echten Datensätzen; Stichproben-Ergebnisse schwanken je nach Zufall leicht.</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>window.MathJax={tex:{inlineMath:[]},svg:{fontCache:'global'}};</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" async></script>
+<script>
+{
+  const main = document.getElementById('main');
+  // tables in scroll wrappers
+  for (const t of main.querySelectorAll('table')) {
+    const w = document.createElement('div'); w.className = 'scroll';
+    t.parentNode.insertBefore(w, t); w.appendChild(t);
+  }
+  // copy buttons + highlighting
+  for (const pre of main.querySelectorAll('pre')) {
+    const w = document.createElement('div'); w.className = 'pre';
+    pre.parentNode.insertBefore(w, pre); w.appendChild(pre);
+    const b = document.createElement('button'); b.className = 'copy'; b.type = 'button'; b.textContent = 'Kopieren';
+    b.addEventListener('click', async () => {
+      const txt = pre.innerText;
+      try { await navigator.clipboard.writeText(txt); b.textContent = 'Kopiert'; }
+      catch (e) {
+        const r = document.createRange(); r.selectNodeContents(pre);
+        const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+        b.textContent = 'Markiert: Strg+C';
+      }
+      b.classList.add('ok');
+      setTimeout(() => { b.textContent = 'Kopieren'; b.classList.remove('ok'); }, 1600);
+    });
+    w.appendChild(b);
+  }
+  try { if (window.hljs) for (const c of main.querySelectorAll('pre code')) hljs.highlightElement(c); } catch (e) {}
+
+  // search
+  const q = document.getElementById('q'), hits = document.getElementById('hits'), empty = document.getElementById('empty');
+  const secs = [...main.querySelectorAll('section.topic')];
+  const subs = [...main.querySelectorAll('.sub')];
+  const textOf = new Map(subs.map(s => [s, s.textContent.toLowerCase()]));
+  const headOf = new Map(secs.map(s => [s, s.querySelector('h2').textContent.toLowerCase()]));
+  const clearMarks = () => { for (const m of main.querySelectorAll('mark')) { m.replaceWith(m.textContent); } main.normalize(); };
+  const markIn = (el, term) => {
+    const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    const nodes = []; let n;
+    while (n = walk.nextNode()) if (n.nodeValue.toLowerCase().includes(term)) nodes.push(n);
+    for (const node of nodes) {
+      const v = node.nodeValue, low = v.toLowerCase(), frag = document.createDocumentFragment();
+      let i = 0, j;
+      while ((j = low.indexOf(term, i)) > -1) {
+        frag.append(v.slice(i, j));
+        const m = document.createElement('mark'); m.textContent = v.slice(j, j + term.length); frag.append(m);
+        i = j + term.length;
+      }
+      frag.append(v.slice(i)); node.replaceWith(frag);
+    }
+  };
+  let timer;
+  const run = () => {
+    const term = q.value.trim().toLowerCase();
+    clearMarks();
+    if (!term) {
+      for (const el of [...secs, ...subs]) el.classList.remove('hide');
+      hits.textContent = ''; empty.classList.add('hide'); return;
+    }
+    let count = 0;
+    for (const s of secs) {
+      const headHit = headOf.get(s).includes(term);
+      let any = false;
+      for (const sub of s.querySelectorAll('.sub')) {
+        const hit = headHit || textOf.get(sub).includes(term);
+        sub.classList.toggle('hide', !hit);
+        if (hit) { any = true; count++; if (term.length > 1) markIn(sub, term); }
+      }
+      s.classList.toggle('hide', !any);
+    }
+    hits.textContent = count + (count === 1 ? ' Abschnitt' : ' Abschnitte');
+    empty.classList.toggle('hide', count > 0);
+  };
+  q.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(run, 180); });
+  document.addEventListener('keydown', e => {
+    if (e.key === '/' && document.activeElement !== q) { e.preventDefault(); q.focus(); q.select(); }
+    if (e.key === 'Escape' && document.activeElement === q) { q.value = ''; run(); }
+  });
+  // jumping to a link clears the search so the target is visible
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#"]');
+    if (a && q.value) { q.value = ''; run(); }
+  });
+}
+</script>
+</body>
+</html>
